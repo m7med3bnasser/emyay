@@ -32,7 +32,16 @@ try { favs = JSON.parse(localStorage.getItem("fav") || "[]").map(String) } catch
 const saveFavs = () => { try { localStorage.setItem("fav", JSON.stringify(favs)) } catch (e) {} };
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3000)}
 
-function index(){ SERVICES.forEach(s=>{s.k=norm(s.n+" "+s.c+" "+(s.sp||"")+" "+(s.d||""))}); SERVICES.sort((a,b)=>(a.ord||0)-(b.ord||0)) }
+function index(){ SERVICES.forEach(s=>{s.kn=norm(s.n);s.kc=norm(s.c);s.ksp=norm(s.sp||"");s.kd=norm(s.d||"");s.k=norm(s.n+" "+s.c+" "+(s.sp||"")+" "+(s.d||""))}); SERVICES.sort((a,b)=>(a.ord||0)-(b.ord||0)) }
+function rank(s,q){ if(!q) return 0;
+  if(s.kn.indexOf(q)>-1) return 1;
+  if(s.kc.indexOf(q)>-1) return 2;
+  if(s.ksp.indexOf(q)>-1) return 3;
+  if(s.kd.indexOf(q)>-1) return 4;
+  return -1 }
+function rankSort(list,q){ if(!q) return list;
+  return list.map(s=>[rank(s,q),s]).filter(x=>x[0]>0)
+    .sort((a,b)=>a[0]-b[0]||((a[1].ord||0)-(b[1].ord||0))).map(x=>x[1]) }
 
 function svc(s){const f=favs.includes(s.id),m=/^01[0125]\d{8}$/.test(s.p||"");
   let a=s.p?'<a class="call" href="tel:'+esc(s.p)+'">📞 اتصال</a>'+(m?'<a class="wa" href="https://wa.me/'+wa(s.p)+'">💬 واتساب</a>':''):'';
@@ -57,7 +66,7 @@ function renderExplore(){
   $("chips").innerHTML=cs.map(c=>'<button class="chip" data-c="'+c[0]+'" aria-pressed="'+(st.cat==c[0]&&!st.fav)+'">'+c[1]+'</button>').join("")+'<button class="chip" data-fav="1" aria-pressed="'+st.fav+'">❤️ المفضلة</button>';
   const sig=st.cat+"|"+st.fav+"|"+st.q;if(sig!==st.sig){st.sig=sig;st.lim=30}
   const nq=norm(st.q);
-  const r=SERVICES.filter(s=>!s.away&&(!st.cat||s.c==st.cat)&&(!st.fav||favs.includes(s.id))&&(!nq||s.k.indexOf(nq)>-1));
+  const r=rankSort(SERVICES.filter(s=>!s.away&&(!st.cat||s.c==st.cat)&&(!st.fav||favs.includes(s.id))),nq);
   $("list").innerHTML=r.length?'<div class="empty" style="padding:2px 0 8px">'+r.length+' نتيجة</div>'+r.slice(0,st.lim).map(svc).join("")+(r.length>st.lim?'<button class="go" id="more" style="width:100%">عرض المزيد</button>':''):'<div class="empty">مفيش نتائج. جرّب كلمة تانية أو قسم تاني.</div>';
 }
 function renderNews(){
@@ -89,7 +98,7 @@ function renderHomeSearch(){
   if(!hres) return;
   const raw = $("hq").value.trim(), q = norm(raw);
   if(!q){ hres.hidden = true; hres.innerHTML = ""; return }
-  const r = SERVICES.filter(s => !s.away && s.k.indexOf(q) > -1);
+  const r = rankSort(SERVICES.filter(s => !s.away), q);
   hres.hidden = false;
   if(!r.length){ hres.innerHTML = '<div class="none">مفيش نتائج لـ "'+esc(raw)+'". جرّب كلمة تانية.</div>'; return }
   hres.innerHTML = r.slice(0,6).map(s => '<a href="#explore" data-hs="1"><b>'+esc(s.n)+'</b><span>'+esc(s.c)+(s.p?' · '+esc(s.p):'')+'</span></a>').join("")
