@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // Admin = signed-in user whose UID has a document in /admins
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid));
+    }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    // Directory and news: anyone can read, only admins write
+    match /services/{id} { allow read: if true; allow write: if isAdmin(); }
+    match /news/{id}     { allow read: if true; allow write: if isAdmin(); }
+
+    // "ضيف منشأتك": anyone can submit a pending request, only admins read/review
+    match /requests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['n','c','p','a','d','status','at'])
+        && str(request.resource.data.n, 60) && request.resource.data.n.size() > 0
+        && str(request.resource.data.c, 40)
+        && request.resource.data.p is string && request.resource.data.p.matches('^[0-9+]{10,14}$')
+        && str(request.resource.data.a, 100) && request.resource.data.a.size() > 0
+        && (!('d' in request.resource.data) || str(request.resource.data.d, 200))
+        && request.resource.data.status == 'pending'
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // "ضيف خبر": anyone can suggest a news item, only admins read/review
+    match /newsRequests/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['t','b','type','status','at'])
+        && str(request.resource.data.t, 120) && request.resource.data.t.size() > 0
+        && (!('b' in request.resource.data) || str(request.resource.data.b, 1000))
+        && request.resource.data.type in ['news','urgent','death']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Admin list is managed from the Firebase Console only
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
