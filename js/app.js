@@ -1,0 +1,139 @@
+// خدمات امياي — public app.
+// Data source: Firestore when js/config.js is filled in, otherwise the bundled data.js.
+import * as DB from "./firebase.js";
+import { CATS } from "./cats.js";
+
+const DATA_MISSING = typeof window.SERVICES === "undefined";
+let SERVICES = (window.SERVICES || []).map(s => ({ ...s, id: String(s.id), ord: s.ord ?? s.id }));
+
+const ADMIN = "الأدمن";
+const EMG = [["الإسعاف","123"],["النجدة","122"],["المطافي","180"]];
+const H = 3600e3;
+
+// Demo news, shown only when Firebase is not configured yet.
+let NEWS = DB.configured ? [] : [
+  {id:"1",t:"قطع المياه غدًا من 9 صباحًا لـ 2 ظهرًا",b:"صيانة للمحطة، يرجى تخزين المياه.",type:"urgent",at:Date.now()-2*H},
+  {id:"2",t:"حملة تطعيم في الوحدة الصحية",b:"الحملة مستمرة طول الأسبوع من 10 صباحًا.",type:"news",at:Date.now()-20*H},
+  {id:"3",t:"وفاة (خبر تجريبي)",b:"إنا لله وإنا إليه راجعون. نص تجريبي لشكل خبر الوفاة.",type:"death",at:Date.now()-30*H},
+  {id:"4",t:"افتتاح مخبز جديد",b:"خبز طازج من الفجر على الطريق الرئيسي.",type:"news",at:Date.now()-72*H}
+];
+
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function norm(s){s=String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
+  return s.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632)}
+function wa(p){let d=p.replace(/\D/g,"");if(d.indexOf("0020")==0)d=d.slice(2);if(d.indexOf("20")==0)return d;return "20"+d.replace(/^0/,"")}
+const ms = t => t && typeof t.toMillis === "function" ? t.toMillis() : (typeof t === "number" ? t : Date.now());
+function ago(t){const m=Math.floor((Date.now()-ms(t))/6e4);if(m<60)return "من "+Math.max(m,1)+" دقيقة";const h=Math.floor(m/60);if(h<24)return "من "+h+" ساعة";return "من "+Math.floor(h/24)+" يوم"}
+
+const st = {q:"",cat:"",fav:false,nt:"",lim:30,sig:""};
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem("fav") || "[]").map(String) } catch (e) {}
+const saveFavs = () => { try { localStorage.setItem("fav", JSON.stringify(favs)) } catch (e) {} };
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3000)}
+
+function index(){ SERVICES.forEach(s=>{s.k=norm(s.n+" "+s.c+" "+(s.sp||"")+" "+(s.d||""))}); SERVICES.sort((a,b)=>(a.ord||0)-(b.ord||0)) }
+
+function svc(s){const f=favs.includes(s.id),m=/^01[0125]\d{8}$/.test(s.p||"");
+  let a=s.p?'<a class="call" href="tel:'+esc(s.p)+'">📞 اتصال</a>'+(m?'<a class="wa" href="https://wa.me/'+wa(s.p)+'">💬 واتساب</a>':''):'';
+  a+='<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.n+" امياي")+'">📍 الموقع</a>';
+  return '<div class="card"><div class="row"><h3>'+esc(s.n)+'</h3><button class="heart" data-f="'+esc(s.id)+'" aria-label="مفضلة">'+(f?"❤️":"🤍")+'</button></div>'+
+  '<div><span class="tag">'+esc(s.c)+'</span>'+(s.sp?'<span class="tag">'+esc(s.sp)+'</span>':'')+(s.v?'<span class="tag ok">✔ موثّق</span>':'')+(s.h24?'<span class="tag">🕐 24 ساعة</span>':'')+'</div>'+
+  (s.d?'<p>'+esc(s.d)+'</p>':'')+'<div class="acts">'+a+'</div></div>'}
+function nw(n){const lbl={urgent:"عاجل",death:"وفيات",news:"خبر"}[n.type]||"خبر";
+  return '<article class="news"><span class="tag t-'+esc(n.type)+'">'+lbl+'</span><time>'+esc(ADMIN)+' · '+ago(n.at)+'</time><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p></article>'}
+const byNew = (a,b) => ms(b.at) - ms(a.at);
+
+function renderHome(){
+  const u=NEWS.filter(n=>n.type=="urgent").sort(byNew)[0];
+  const miss=DATA_MISSING&&!SERVICES.length?'<div class="alert" role="alert">ملف البيانات data.js مش متحمّل. اتأكد إنه مرفوع في نفس مكان index.html وباسم data.js بالظبط.</div>':"";
+  $("alert").innerHTML=miss+(u?'<div class="alert" role="alert">⚠️ '+esc(u.t)+'</div>':"");
+  $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c[0]+'"><i style="background:'+c[2]+'22">'+c[1]+'</i>'+c[0]+'</button>').join("");
+  $("hnews").innerHTML=NEWS.slice().sort(byNew).slice(0,2).map(nw).join("")||'<div class="empty">مفيش أخبار لسه.</div>';
+  $("emg").innerHTML=EMG.map(e=>'<a href="tel:'+e[1]+'">'+e[0]+'<b>'+e[1]+'</b></a>').join("");
+}
+function renderExplore(){
+  const cs=[["","الكل"]].concat(CATS.map(c=>[c[0],c[0]]));
+  $("chips").innerHTML=cs.map(c=>'<button class="chip" data-c="'+c[0]+'" aria-pressed="'+(st.cat==c[0]&&!st.fav)+'">'+c[1]+'</button>').join("")+'<button class="chip" data-fav="1" aria-pressed="'+st.fav+'">❤️ المفضلة</button>';
+  const sig=st.cat+"|"+st.fav+"|"+st.q;if(sig!==st.sig){st.sig=sig;st.lim=30}
+  const nq=norm(st.q);
+  const r=SERVICES.filter(s=>!s.away&&(!st.cat||s.c==st.cat)&&(!st.fav||favs.includes(s.id))&&(!nq||s.k.indexOf(nq)>-1));
+  $("list").innerHTML=r.length?'<div class="empty" style="padding:2px 0 8px">'+r.length+' نتيجة</div>'+r.slice(0,st.lim).map(svc).join("")+(r.length>st.lim?'<button class="go" id="more" style="width:100%">عرض المزيد</button>':''):'<div class="empty">مفيش نتائج. جرّب كلمة تانية أو قسم تاني.</div>';
+}
+function renderNews(){
+  const ts=[["","الكل"],["urgent","عاجل"],["news","أخبار"],["death","وفيات"]];
+  $("nchips").innerHTML=ts.map(t=>'<button class="chip" data-t="'+t[0]+'" aria-pressed="'+(st.nt==t[0])+'">'+t[1]+'</button>').join("");
+  $("nlist").innerHTML=NEWS.filter(n=>!st.nt||n.type==st.nt).sort(byNew).map(nw).join("")||'<div class="empty">مفيش أخبار.</div>';
+}
+let view="home";
+function route(){let v=(location.hash||"#home").slice(1);if(!["home","explore","news","add"].includes(v))v="home";view=v;
+  ["home","explore","news","add"].forEach(x=>{$("v-"+x).hidden=x!=v});
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));
+  if(v=="explore")renderExplore();if(v=="news")renderNews();
+  const hr=$("hres"); if(hr && v!="home") hr.hidden=true;
+  window.scrollTo(0,0)}
+function rerender(){renderHome();if(view=="explore")renderExplore();if(view=="news")renderNews()}
+window.addEventListener("hashchange",route);
+
+document.addEventListener("click",e=>{let b;
+  if(b=e.target.closest(".cat")){st.cat=b.dataset.c;st.fav=false;st.q="";$("q").value="";location.hash="#explore";renderExplore()}
+  else if(b=e.target.closest("#chips .chip")){if(b.dataset.fav){st.fav=!st.fav}else{st.cat=b.dataset.c;st.fav=false}renderExplore()}
+  else if(b=e.target.closest("#more")){st.lim+=30;renderExplore()}
+  else if(b=e.target.closest("#nchips .chip")){st.nt=b.dataset.t;renderNews()}
+  else if(b=e.target.closest(".heart")){const id=b.dataset.f,i=favs.indexOf(id);if(i>-1)favs.splice(i,1);else favs.push(id);saveFavs();renderExplore()}
+  else if(b=e.target.closest("#hres a")){e.preventDefault();st.q=$("hq").value.trim();st.cat="";st.fav=false;$("q").value=st.q;hres.hidden=true;location.hash="#explore";renderExplore()}
+});
+// البحث من الرئيسية: النتائج تظهر تحت الصندوق على طول
+const hres = $("hres");
+function renderHomeSearch(){
+  if(!hres) return;
+  const raw = $("hq").value.trim(), q = norm(raw);
+  if(!q){ hres.hidden = true; hres.innerHTML = ""; return }
+  const r = SERVICES.filter(s => !s.away && s.k.indexOf(q) > -1);
+  hres.hidden = false;
+  if(!r.length){ hres.innerHTML = '<div class="none">مفيش نتائج لـ "'+esc(raw)+'". جرّب كلمة تانية.</div>'; return }
+  hres.innerHTML = r.slice(0,6).map(s => '<a href="#explore" data-hs="1"><b>'+esc(s.n)+'</b><span>'+esc(s.c)+(s.p?' · '+esc(s.p):'')+'</span></a>').join("")
+    + (r.length>6 ? '<a href="#explore" class="all" data-hs="1">عرض كل الـ'+r.length+' نتيجة</a>' : "");
+}
+$("hq").addEventListener("input", renderHomeSearch);
+$("hq").addEventListener("keydown",function(e){if(e.key=="Enter"){st.q=this.value;st.cat="";st.fav=false;$("q").value=this.value;location.hash="#explore";renderExplore()}});
+$("q").addEventListener("input",function(){st.q=this.value;renderExplore()});
+$("fc").innerHTML=CATS.map(c=>"<option>"+c[0]+"</option>").join("");
+
+$("f").addEventListener("submit",async e=>{e.preventDefault();const form=e.target,d=new FormData(form);if(d.get("website"))return;
+  const btn=form.querySelector("button[type=submit]");btn.disabled=true;
+  try{
+    if(!DB.configured){toast("تم الاستلام (تجريبي: لسه مش متوصل بقاعدة البيانات)");form.reset();return}
+    await DB.submitRequest(Object.fromEntries(d));
+    toast("✅ تم إرسال طلبك، هيظهر بعد مراجعة الأدمن");form.reset();
+  }catch(err){console.error(err);toast("حصلت مشكلة في الإرسال، جرّب تاني")}
+  finally{btn.disabled=false}
+});
+
+$("nf2").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.target,d=new FormData(form);if(d.get("website"))return;
+  const btn=form.querySelector("button[type=submit]");btn.disabled=true;
+  try{
+    if(!DB.configured){toast("تم الاستلام (تجريبي: لسه مش متوصل بقاعدة البيانات)");form.reset();return}
+    await DB.submitNewsRequest(Object.fromEntries(d));
+    toast("✅ وصلنا خبرك، هيظهر بعد مراجعة الأدمن");form.reset();
+  }catch(err){console.error(err);toast("حصلت مشكلة في الإرسال، جرّب تاني")}
+  finally{btn.disabled=false}
+});
+
+function setSync(t){const el=$("sync");if(el)el.textContent=t}
+
+index();renderHome();route();
+
+if(DB.configured){
+  setSync("⏳ جاري التحديث…");
+  DB.watchServices(list=>{
+    if(list.length){SERVICES=list;index();rerender()}
+    setSync(navigator.onLine?"🟢 محدّث":"📴 بدون إنترنت — آخر نسخة محفوظة");
+  },err=>{console.error(err);setSync("⚠️ تعذّر الاتصال — بيانات محفوظة")});
+  DB.watchNews(list=>{NEWS=list;rerender()},err=>console.error(err));
+}else{
+  setSync("وضع تجريبي (بيانات محلية)");
+}
+
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){navigator.serviceWorker.register("sw.js").catch(()=>{})}
