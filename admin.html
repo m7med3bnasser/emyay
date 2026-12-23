@@ -100,17 +100,28 @@
 <script src="data.js"></script>
 <script type="module" src="js/admin.js"></script>
 <script>
-/* لو مفيش قسم ظاهر بعد 6 ثواني، يظهر تسجيل الدخول ورسالة بدل صفحة فاضية */
-setTimeout(function () {
-  var ids = ["v-login", "v-noadmin", "v-panel"];
-  var any = false;
-  for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && !el.hidden) any = true; }
-  if (any) return;
-  var m = document.getElementById("msg");
-  if (m) m.innerHTML = '<div class="alert">الصفحة ما اشتغلتش صح. اقفل الصفحة وافتحها تاني، أو <a href="">دوس هنا للتحديث</a>.</div>';
-  var l = document.getElementById("v-login");
-  if (l) l.hidden = false;
-}, 6000);
+/* يظهر رسالة بس لو الصفحة وقعت فعلاً (خطأ في تحميل ملف أو خطأ في التشغيل)،
+   أو لو عدّت 25 ثانية ومفيش أي قسم ظاهر. مش مجرد تحميل بطيء. */
+(function () {
+  var done = false;
+  function stuck(msg) {
+    if (done) return; done = true;
+    var m = document.getElementById("msg");
+    if (m) m.innerHTML = '<div class="alert">' + msg + ' <a href="">دوس هنا للتحديث</a></div>';
+    var l = document.getElementById("v-login");
+    if (l) l.hidden = false;
+  }
+  window.addEventListener("error", function (e) {
+    if (e && e.target && e.target.tagName === "SCRIPT") stuck("الملفات ما نزلتش، اتأكد من النت.");
+    else if (e && e.message) stuck("حصلت مشكلة في تحميل الصفحة.");
+  }, true);
+  window.addEventListener("unhandledrejection", function () { stuck("حصلت مشكلة في تحميل الصفحة."); });
+  setTimeout(function () {
+    var ids = ["v-login", "v-noadmin", "v-panel"], any = false;
+    for (var i = 0; i < ids.length; i++) { var el = document.getElementById(ids[i]); if (el && !el.hidden) any = true; }
+    if (!any) stuck("الصفحة واقفة من غير ما تفتح.");
+  }, 25000);
+})();
 </script>
 </body>
 </html>
