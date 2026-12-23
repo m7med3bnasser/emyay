@@ -15,6 +15,7 @@
 <main>
 <section id="v-home">
   <label class="search"><span aria-hidden="true">🔎</span><input id="hq" type="search" placeholder="محتاج إيه؟ دكتور، صيدلية، سبّاك…" aria-label="بحث"></label>
+  <div class="hres" id="hres" hidden></div>
   <div id="alert"></div>
   <h2>الأقسام <a href="#explore">عرض الكل</a></h2>
   <div class="cats" id="cats"></div>
@@ -32,6 +33,17 @@
 <section id="v-news" hidden>
   <div class="chips" id="nchips"></div>
   <div id="nlist"></div>
+  <details class="newsbox">
+    <summary>+ ضيف خبر للقرية</summary>
+    <form id="nf2">
+      <label>عنوان الخبر<input name="t" required maxlength="120"></label>
+      <label>التفاصيل<textarea name="b" rows="3" maxlength="1000"></textarea></label>
+      <label>النوع<select name="type"><option value="news">خبر</option><option value="urgent">عاجل</option><option value="death">وفيات</option></select></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="go" type="submit">أرسل للمراجعة</button>
+      <p class="muted">الخبر هيظهر بعد موافقة الأدمن.</p>
+    </form>
+  </details>
 </section>
 <section id="v-add" hidden>
   <h2>ضيف منشأتك</h2>
