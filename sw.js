@@ -1,9 +1,10 @@
 // Offline shell: network first, fall back to the saved copy.
 // Firestore traffic is NOT touched here — Firestore has its own offline cache.
-const C = "emyay-v13";
+const C = "emyay-v14";
 const SHELL = ["./", "./index.html", "./admin.html", "./data.js", "./manifest.webmanifest", "./icon.svg",
   "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
-  "./css/style.css", "./js/app.js", "./js/cats.js", "./js/firebase.js", "./js/config.js", "./js/admin.js"];
+  "./css/style.css", "./js/app.js", "./js/cats.js", "./js/firebase.js", "./js/config.js", "./js/admin.js",
+  "./vendor/firebase/firebase-app.js", "./vendor/firebase/firebase-auth.js", "./vendor/firebase/firebase-firestore.js"];
 const CACHE_HOSTS = [location.host, "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", e => {
