@@ -85,15 +85,26 @@ export async function submitNewsRequest(r) {
 }
 
 // ---------- Google sign-in ----------
-// التحويل (redirect) على كل الأجهزة: سفاري على الآيفون بيمنع النوافذ الصغيرة،
-// والتحويل بيشتغل في كل المتصفحات. الرجوع بيتقرا في getRedirectResult أول ما الصفحة تحمّل.
-export async function signInWithGoogle() {
+// نافذة جوجل لازم تتفتح جوه نفس ضغطة المستخدم (سفاري على الآيفون بيمنع غير كده)،
+// فمفيش أي await قبل signInWithPopup. لو المتصفح منعها، بنكمّل بالتحويل.
+export function signInWithGoogle() {
+ const run = async () => {
  const f = await init(); if (!f) throw new Error("not-configured");
- const { GoogleAuthProvider, signInWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
+ const { GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
  const provider = new GoogleAuthProvider();
- try { await setPersistence(f.auth, browserLocalPersistence); } catch (e) {}
- await signInWithRedirect(f.auth, provider, browserPopupRedirectResolver || undefined);
+ const resolver = browserPopupRedirectResolver || undefined;
+ try { return await signInWithPopup(f.auth, provider, resolver); }
+ catch (e) {
+ const c = (e && e.code) || "";
+ if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/web-storage-unsupported" || c === "auth/cancelled-popup-request" && /Safari/i.test(navigator.userAgent) && false) {
+ try { await setPersistence(f.auth, browserLocalPersistence); } catch (x) {}
+ await signInWithRedirect(f.auth, provider, resolver);
  return null;
+ }
+ throw e;
+ }
+ };
+ return run();
 }
 
 // ربط جوجل بالحساب اللي داخل بكلمة السر (نفس الـ UID). مش مستخدم دلوقتي لكن سايبينه.
@@ -108,7 +119,7 @@ export async function linkGoogle() {
  return null;
 }
 
-// نتيجة الرجوع من جوجل (تسجيل دخول أو ربط). أي خطأ بيوصل للصفحة عشان يتعرض للمستخدم.
+// نتيجة الرجوع من تحويل جوجل (لو النافذة اتمنعت). أي خطأ بيوصل للصفحة عشان يتعرض.
 export async function redirectResult() {
  const f = await init(); if (!f) return null;
  try { return await f.au.getRedirectResult(f.auth); }
