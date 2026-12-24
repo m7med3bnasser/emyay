@@ -36,6 +36,27 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // أجهزة الإشعارات: أي زائر يسجّل توكن جهازه (المستند بنفس التوكن)، والقراءة للأدمن بس.
+    match /devices/{token} {
+      allow create, update: if request.resource.data.keys().hasOnly(['t','p','ua','lang','at'])
+        && request.resource.data.t == token
+        && request.resource.data.p in ['ios','android','web']
+        && str(request.resource.data.ua, 200) && str(request.resource.data.lang, 20)
+        && request.resource.data.at == request.time;
+      allow read, delete: if isAdmin();
+    }
+
+    // طابور الإشعارات: الأدمن بس بيكتب، والـ worker بيقرا بحساب الخدمة (بيتجاوز القواعد).
+    match /pushQueue/{id} {
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title','body','newsId','status','at','tag'])
+        && str(request.resource.data.title, 120) && request.resource.data.title.size() > 0
+        && str(request.resource.data.body, 1000)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if false;
+    }
+
     // Admin list is managed from the Firebase Console only
     match /admins/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
