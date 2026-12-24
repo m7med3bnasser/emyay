@@ -31,6 +31,12 @@ async function start() {
     show("login");
     return null;
   }
+  // رجوع من تحويل جوجل (تسجيل دخول أو ربط)
+  try {
+    const r = await DB.redirectResult();
+    if (r && r.operationType === "link") toast("اتربط ✅ الدخول بجوجل شغال دلوقتي");
+  } catch (e) { googleError(e); }
+
   const { onAuthStateChanged } = f.au;
   onAuthStateChanged(f.auth, async user => {
     unsub.forEach(u => u()); unsub = [];
@@ -39,17 +45,58 @@ async function start() {
     let ok = false;
     try { ok = (await getDoc(doc(f.db, "admins", user.uid))).exists() } catch (e) { console.error(e) }
     if (!ok) { $("uid").textContent = user.uid; return show("noadmin") }
-    show("panel"); listen();
+    show("panel"); listen(); syncGoogleLink();
   });
   return f;
 }
 
 // أي معالج بيتنادى ممكن يشتغل قبل ما Firebase يخلص تحميل: نستناه الأول.
+function msg(t) { $("msg").innerHTML = '<div class="alert">' + esc(t) + '</div>'; }
+
+// أخطاء جوجل بلغة مفهومة بدل رسايل إنجليزي.
+function googleError(e) {
+  const c = (e && e.code) || "";
+  console.error(e);
+  if (c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" || c === "auth/no-auth-event") return;
+  if (c === "auth/account-exists-with-different-credential") {
+    const em = (e && e.customData && e.customData.email) || "";
+    if (em) { const i = document.querySelector('#lf input[name="email"]'); if (i) i.value = em; }
+    return msg("الإيميل ده متسجل قبل كده بكلمة سر. دخّل بكلمة السر من الفورم تحت مرة واحدة، وبعدها هيظهرلك في اللوحة زرار «اربط الدخول بجوجل» — دوسة واحدة وخلاص.");
+  }
+  if (c === "auth/credential-already-in-use") return msg("حساب جوجل ده مربوط بحساب تاني. دخّل بكلمة السر الأول واربط من اللوحة.");
+  if (c === "auth/requires-recent-login") return msg("لازم تدخل بكلمة السر تاني قبل ما نربط جوجل.");
+  if (c === "auth/network-request-failed") return toast("مشكلة في الاتصال، جرّب تاني");
+  if (c === "auth/unauthorized-domain") return msg("الدومين ده مش مسموح في إعدادات Firebase.");
+  if (c === "auth/operation-not-allowed") return msg("الدخول بجوجل مش متفعّل في Firebase.");
+  return msg("مش قادر أدخلك بجوجل: " + ((e && (e.code || e.message)) || e));
+}
+
+// بلوك «اربط جوجل» يظهر بس لو الحساب داخل بكلمة سر وجوجل مش مربوط.
+function syncGoogleLink() {
+  const el = $("glink"); if (!el) return;
+  const u = f && f.auth ? f.auth.currentUser : null;
+  const linked = !!(u && (u.providerData || []).some(p => p.providerId === "google.com"));
+  el.hidden = !u || linked;
+}
+
 async function waitReady() {
   if (f) return f;
   if (ready) { try { await ready } catch (e) { console.error(e) } }
   return f;
 }
+
+const GB = $("gbtn");
+if (GB) GB.addEventListener("click", async () => {
+  const b = $("gbtn");
+  if (b.dataset.busy) return;
+  b.dataset.busy = "1"; b.disabled = true; $("gmsg").textContent = "بفتح جوجل…";
+  try {
+    await waitReady();
+    if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
+    await DB.signInWithGoogle();
+  } catch (e) { googleError(e); }
+  finally { delete b.dataset.busy; b.disabled = false; $("gmsg").textContent = "أو بالإيميل وكلمة السر"; }
+});
 
 $("lf").addEventListener("submit", async e => {
   e.preventDefault(); const d = new FormData(e.target);
@@ -200,6 +247,13 @@ document.addEventListener("click", async e => {
   try {
     switch (b.dataset.act) {
       case "logout": await f.au.signOut(f.auth); break;
+      case "link-google": {
+        b.disabled = true; b.textContent = "بفتح جوجل…";
+        try { await DB.linkGoogle(); toast("تمام، كمّل في صفحة جوجل"); }
+        catch (err) { googleError(err); b.disabled = false; b.textContent = "اربط الدخول بجوجل"; }
+        syncGoogleLink();
+        break;
+      }
       case "approve": b.disabled = true; await approve(id); break;
       case "reject": if (confirm("رفض الطلب؟")) await reject(id); break;
       case "approve-news": b.disabled = true; await approveNews(id); break;
