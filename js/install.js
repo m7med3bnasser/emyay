@@ -30,13 +30,12 @@ if (btn) {
   if (installed()) btn.hidden = true;
   else if (isIOS()) btn.hidden = false;
 
-  btn.addEventListener("click", async () => {
+  btn.addEventListener("click", () => {
     if (deferred) {
-      try {
-        deferred.prompt();
-        await deferred.userChoice;
-      } catch (e) {}
+      const d = deferred;
       deferred = null;
+      // منستناش userChoice: لو الحوار ما ظهرش (أو المستخدم سابه) الزرار ما يعلّقش.
+      try { d.prompt(); } catch (e) { showSheet(); return; }
       btn.hidden = true;
       return;
     }
