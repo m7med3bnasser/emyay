@@ -21,7 +21,13 @@ if (!DB.configured) {
 let f, unsub = [], services = [], news = [], reqs = [], newsReqs = [];
 
 async function start() {
-  f = await DB.init();
+  try {
+    f = await DB.init();
+  } catch (e) {
+    console.error(e);
+    $("msg").innerHTML = '<div class="alert">مش قادر أحمّل Firebase: ' + esc((e && e.message) || e) + '</div>';
+    return show("login");
+  }
   const { onAuthStateChanged } = f.au;
   onAuthStateChanged(f.auth, async user => {
     unsub.forEach(u => u()); unsub = [];
@@ -37,7 +43,13 @@ async function start() {
 $("lf").addEventListener("submit", async e => {
   e.preventDefault(); const d = new FormData(e.target);
   try { await f.au.signInWithEmailAndPassword(f.auth, d.get("email"), d.get("pw")) }
-  catch (err) { console.error(err); toast("الإيميل أو كلمة السر غلط") }
+  catch (err) {
+    console.error(err);
+    if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
+    var code = (err && err.code) || "";
+    if (code === "auth/network-request-failed" || code === "auth/internal-error") return toast("مشكلة في الاتصال، جرّب تاني");
+    toast("الإيميل أو كلمة السر غلط");
+  }
 });
 
 function listen() {
