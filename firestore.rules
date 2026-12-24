@@ -46,6 +46,15 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // أجهزة الأدمن: بتتسجل من لوحة الأدمن بس، عشان توصله إشعارات الأخبار المقترحة.
+    match /adminDevices/{token} {
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['t','at'])
+        && request.resource.data.t == token
+        && request.resource.data.at == request.time;
+      allow read, delete: if false;
+    }
+
     // طابور الإشعارات: الأدمن بس بيكتب، والـ worker بيقرا بحساب الخدمة (بيتجاوز القواعد).
     match /pushQueue/{id} {
       allow create: if isAdmin()
