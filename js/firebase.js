@@ -83,3 +83,53 @@ export async function submitNewsRequest(r) {
   };
   return addDoc(collection(f.db, "newsRequests"), doc);
 }
+
+// ---------- Google sign-in ----------
+// على الموبايل (سفاري على الآيفون بيمنع النوافذ) بنستخدم التحويل، وعلى الديسكتوب نافذة صغيرة
+// وبعدها تحويل لو النافذة اتمنعت. النتيجة بترجع من getRedirectResult في أول تحميل للصفحة.
+function preferRedirect() {
+ if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "")) return true;
+ try { if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) return true; } catch (e) {}
+ return false;
+}
+
+export async function signInWithGoogle() {
+ const f = await init(); if (!f) throw new Error("not-configured");
+ const { GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
+ const provider = new GoogleAuthProvider();
+ try { await setPersistence(f.auth, browserLocalPersistence); } catch (e) {}
+ const resolver = browserPopupRedirectResolver || undefined;
+ if (preferRedirect()) { await signInWithRedirect(f.auth, provider, resolver); return null; }
+ try { return await signInWithPopup(f.auth, provider, resolver); }
+ catch (e) {
+ const c = (e && e.code) || "";
+ if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/web-storage-unsupported") {
+ await signInWithRedirect(f.auth, provider, resolver); return null;
+ }
+ throw e;
+ }
+}
+
+// ربط جوجل بالحساب اللي داخل بكلمة السر: نفس الـ UID، فكل حاجة تفضل زي ما هي.
+export async function linkGoogle() {
+ const f = await init(); if (!f) throw new Error("not-configured");
+ const user = f.auth.currentUser;
+ if (!user) throw Object.assign(new Error("not-signed-in"), { code: "auth/requires-recent-login" });
+ const { GoogleAuthProvider, linkWithPopup, linkWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
+ const provider = new GoogleAuthProvider();
+ try { await setPersistence(f.auth, browserLocalPersistence); } catch (e) {}
+ const resolver = browserPopupRedirectResolver || undefined;
+ if (preferRedirect()) { await linkWithRedirect(user, provider, resolver); return null; }
+ try { return await linkWithPopup(user, provider, resolver); }
+ catch (e) {
+ const c = (e && e.code) || "";
+ if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") { await linkWithRedirect(user, provider, resolver); return null; }
+ throw e;
+ }
+}
+
+export async function redirectResult() {
+ const f = await init(); if (!f) return null;
+ try { return await f.au.getRedirectResult(f.auth); }
+ catch (e) { if (e && (e.code === "auth/no-auth-event" || e.code === "auth/null-user")) return null; throw e; }
+}
