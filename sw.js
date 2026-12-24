@@ -1,6 +1,6 @@
 // Offline shell: network first, fall back to the saved copy.
 // Firestore traffic is NOT touched here — Firestore has its own offline cache.
-const C = "emyay-v7";
+const C = "emyay-v8";
 const SHELL = ["./", "./index.html", "./admin.html", "./data.js", "./manifest.webmanifest", "./icon.svg",
   "./css/style.css", "./js/app.js", "./js/cats.js", "./js/firebase.js", "./js/config.js", "./js/admin.js"];
 const CACHE_HOSTS = [location.host, "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
