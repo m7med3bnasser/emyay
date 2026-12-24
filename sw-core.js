@@ -1,7 +1,7 @@
 // sw-core.js — الغلاف اللي بيشتغل أوفلاين.
 // متحمّل من sw.js ومن firebase-messaging-sw.js، عشان أي واحد فيهم يبقى مسيطر
 // الصفحة تفضل شغالة من غير نت.
-const C = "emyay-v18";
+const C = "emyay-v19";
 const SHELL = ["./", "./index.html", "./admin.html", "./data.js", "./manifest.webmanifest",
   "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./css/style.css", "./js/app.js", "./js/theme.js", "./js/cats.js", "./js/firebase.js", "./js/supabase.js",

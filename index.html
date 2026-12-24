@@ -63,6 +63,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
   <h2>ضيف منشأتك</h2>
   <form id="f">
     <label>اسم النشاط<input name="n" required maxlength="60"></label>
+    <label>اسم صاحب النشاط<input name="o" required maxlength="60" autocomplete="name"></label>
     <label>القسم<select name="c" id="fc"></select></label>
     <label>رقم الموبايل<input name="p" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,14}"></label>
     <label>العنوان<input name="a" required maxlength="100"></label>
@@ -92,7 +93,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
-<script type="module" src="js/app.js?v=23"></script>
+<script type="module" src="js/app.js?v=24"></script>
 <script type="module" src="js/install.js?v=22"></script>
 <script type="module" src="js/notify.js?v=22"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
