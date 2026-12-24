@@ -1,51 +1,29 @@
 // Firebase layer shared by the public app and the admin panel.
+// الـ SDK متحمّل من الموقع نفسه (vendor/firebase) مش من أي CDN خارجي،
+// عشان التحميل ما يفشلش على شبكة موبايل ضعيفة. الشبكة بتتكلم بس مع Firebase نفسه.
 import { firebaseConfig } from "./config.js";
+import * as appMod from "../vendor/firebase/firebase-app.js";
+import * as fsMod from "../vendor/firebase/firebase-firestore.js";
+import * as auMod from "../vendor/firebase/firebase-auth.js";
 
-const V = "10.12.2";
-// Three independent CDNs: if one is blocked on a mobile network, the next is tried.
-const BASES = [
-  `https://www.gstatic.com/firebasejs/${V}/`,
-  `https://cdn.jsdelivr.net/npm/firebase@${V}/`,
-  `https://esm.sh/firebase@${V}/`
-];
-export let sdkBase = null;
-async function loadSDK() {
-  const errors = [];
-  for (const base of BASES) {
-    let urls;
-    if (base.indexOf("esm.sh") > -1) urls = [base + "app", base + "firestore", base + "auth"];
-    else if (base.indexOf("jsdelivr") > -1) urls = [base + "app/+esm", base + "firestore/+esm", base + "auth/+esm"];
-    else urls = [base + "firebase-app.js", base + "firebase-firestore.js", base + "firebase-auth.js"];
-    try {
-      const mods = await Promise.all(urls.map(u => import(u)));
-      sdkBase = base;
-      return { app: mods[0], fs: mods[1], au: mods[2] };
-    } catch (e) {
-      errors.push(base + " -> " + ((e && e.message) || e));
-    }
-  }
-  throw new Error("مكتبة Firebase ما نزلتش من أي مصدر: " + errors.join(" | "));
-}
+export const sdkBase = "local";
 export const configured = !!firebaseConfig.apiKey && !/^YOUR_/.test(firebaseConfig.apiKey);
 
 let fb = null; // { app, db, auth, fs, au }
 
 export async function init() {
-  if (!configured) return null;
-  if (fb) return fb;
-  const sdk = await loadSDK();
-  const { initializeApp } = sdk.app;
-  const fs = sdk.fs, au = sdk.au;
-  const app = initializeApp(firebaseConfig);
-  let db;
-  try {
-    // Offline cache: the app keeps working without internet.
-    db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
-  } catch (e) {
-    db = fs.getFirestore(app);
-  }
-  fb = { app, db, auth: au.getAuth(app), fs, au };
-  return fb;
+ if (!configured) return null;
+ if (fb) return fb;
+ const app = appMod.initializeApp(firebaseConfig);
+ let db;
+ try {
+ // Offline cache: the app keeps working without internet.
+ db = fsMod.initializeFirestore(app, { localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() }) });
+ } catch (e) {
+ db = fsMod.getFirestore(app);
+ }
+ fb = { app, db, auth: auMod.getAuth(app), fs: fsMod, au: auMod };
+ return fb;
 }
 
 // ---------- Public reads (live) ----------
