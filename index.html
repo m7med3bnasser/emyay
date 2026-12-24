@@ -8,14 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
 <header><h1>خدمات امياي</h1><p class="sub">كل خدمات القرية في مكان واحد</p><span class="sync" id="sync"></span></header>
 <main>
 <section id="v-home">
   <label class="search"><span aria-hidden="true">🔎</span><input id="hq" type="search" placeholder="محتاج إيه؟ دكتور، صيدلية، سبّاك…" aria-label="بحث"></label>
-  <button id="nbtn" class="btn pri" type="button" hidden style="width:100%;margin:12px 0 6px">🔔 فعّل الإشعارات</button>
+  <button id="ibtn" class="btn" type="button" hidden style="width:100%;margin:12px 0 6px">⬇️ ثبّت التطبيق</button>
+  <button id="nbtn" class="btn pri" type="button" hidden style="width:100%;margin:0 0 6px">🔔 فعّل الإشعارات</button>
   <p id="nmsg" class="muted" hidden style="margin:0 2px 10px"></p>
   <div class="hres" id="hres" hidden></div>
   <div id="alert"></div>
@@ -61,6 +62,17 @@
   </form>
 </section>
 </main>
+<div id="isheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="isheetT">
+  <div class="sheetbox">
+    <h3 id="isheetT">ثبّت التطبيق على شاشتك</h3>
+    <ol>
+      <li>دوس زرار المشاركة في سفاري (المربع اللي فيه سهم لفوق).</li>
+      <li>اختار «إضافة إلى الشاشة الرئيسية».</li>
+      <li>دوس «إضافة».</li>
+    </ol>
+    <button class="go" id="iclose" type="button" style="width:100%">تمام</button>
+  </div>
+</div>
 <nav>
   <a href="#home" data-v="home"><span>🏠</span>الرئيسية</a>
   <a href="#explore" data-v="explore"><span>🧭</span>استكشف</a>
@@ -68,8 +80,9 @@
   <a href="#news" data-v="news"><span>📰</span>الأخبار</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
-<script src="data.js?v=16"></script>
-<script type="module" src="js/app.js?v=16"></script>
-<script type="module" src="js/notify.js?v=16"></script>
+<script src="data.js?v=20"></script>
+<script type="module" src="js/app.js?v=20"></script>
+<script type="module" src="js/install.js?v=20"></script>
+<script type="module" src="js/notify.js?v=20"></script>
 </body>
 </html>
