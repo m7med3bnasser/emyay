@@ -1,11 +1,12 @@
 // لوحة الأدمن — admin panel (requests, news, services, seeding).
 import * as DB from "./firebase.js";
+import * as SB from "./supabase.js";
 import { CATS } from "./cats.js";
 import { enableAdmin } from "./notify.js";
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const ms = t => t && typeof t.toMillis === "function" ? t.toMillis() : (typeof t === "number" ? t : 0);
+const ms = t => typeof t === "number" ? t : typeof t === "string" ? (Date.parse(t) || 0) : (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
 const fmt = t => { const v = ms(t); return v ? new Date(v).toLocaleString("ar-EG") : "" };
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3000)}
 function show(v){["login","noadmin","panel"].forEach(x=>$("v-"+x).hidden=x!==v)}
@@ -14,15 +15,15 @@ const norm = s => String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").r
 document.querySelectorAll("select.cats").forEach(s => s.innerHTML = CATS.map(c => "<option>"+c[0]+"</option>").join(""));
 
 // حالة الصفحة: تتعرّف قبل أي استدعاء، عشان مفيش قراءة لمتغير لسه ما اتعملش.
-let f = null, unsub = [], services = [], news = [], reqs = [], newsReqs = [];
+let f = null, pollTimer = null, services = [], news = [], reqs = [], newsReqs = [];
 let liveOn = false;
 function startLive(){ if (liveOn || document.hidden) return; listen(); liveOn = true; }
-function stopLive(){ if(!liveOn) return; unsub.forEach(u=>u()); unsub=[]; liveOn=false; }
+function stopLive(){ if(!liveOn) return; if (pollTimer) { clearInterval(pollTimer); pollTimer = null } liveOn=false; }
 document.addEventListener("visibilitychange", () => { document.hidden ? stopLive() : startLive(); });
 let ready = null;
 
-if (!DB.configured) {
-  $("msg").innerHTML = '<div class="alert">Firebase مش متوصل لسه. املا الإعدادات في <code>js/config.js</code> (شوف README).</div>';
+if (!SB.configured) {
+  $("msg").innerHTML = '<div class="alert">Supabase مش متوصل لسه. املا الإعدادات في <code>js/config.js</code>.</div>';
 } else {
   ready = start();
 }
@@ -49,11 +50,10 @@ async function start() {
 
   const { onAuthStateChanged } = f.au;
   onAuthStateChanged(f.auth, async user => {
-    unsub.forEach(u => u()); unsub = []; liveOn = false;
+    stopLive();
     if (!user) return show("login");
-    const { doc, getDoc } = f.fs;
     let ok = false;
-    try { ok = (await getDoc(doc(f.db, "admins", user.uid))).exists() } catch (e) { console.error(e) }
+    try { ok = await SB.isAdmin(user.uid) } catch (e) { console.error(e) }
     if (!ok) { $("uid").textContent = user.uid; return show("noadmin") }
     show("panel"); startLive(); syncGoogleLink(); registerAdminDevice();
   });
@@ -132,21 +132,26 @@ $("lf").addEventListener("submit", async e => {
   }
 });
 
+// بنقرأ من Supabase كل 20 ثانية وطول ما اللوحة مفتوحة (بيتوقف لما التاب يتخفي).
+async function refresh() {
+  try {
+    const [r, n, ns, sv] = await Promise.all([SB.adminRequests(), SB.adminNews(), SB.adminNewsRequests(), SB.adminServices()]);
+    reqs = (r || []).sort((a, b) => ms(b.at) - ms(a.at));
+    news = n || [];
+    newsReqs = (ns || []).sort((a, b) => ms(b.at) - ms(a.at));
+    services = (sv || []).sort((a, b) => (a.ord || 0) - (b.ord || 0));
+    renderReqs(); renderNreqs(); renderNews(); renderSvcs();
+    const si = $("seedinfo");
+    if (si) si.textContent = "في قاعدة البيانات: " + services.length + " نشاط · في data.js: " + (window.SERVICES || []).length;
+  } catch (e) {
+    console.error(e);
+    toast("مش قادر أقرأ البيانات: " + ((e && e.message) || e));
+  }
+}
 function listen() {
-  const { collection, onSnapshot, query, where, orderBy, limit } = f.fs;
-  unsub.push(onSnapshot(query(collection(f.db, "requests"), where("status", "==", "pending")), s => {
-    reqs = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => ms(b.at) - ms(a.at)); renderReqs();
-  }, e => console.error(e)));
-  unsub.push(onSnapshot(query(collection(f.db, "news"), orderBy("at", "desc"), limit(60)), s => {
-    news = s.docs.map(d => ({ ...d.data(), id: d.id })); renderNews();
-  }, e => console.error(e)));
-  unsub.push(onSnapshot(query(collection(f.db, "newsRequests"), where("status", "==", "pending")), s => {
-    newsReqs = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => ms(b.at) - ms(a.at)); renderNreqs();
-  }, e => console.error(e)));
-  unsub.push(onSnapshot(collection(f.db, "services"), s => {
-    services = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => (a.ord || 0) - (b.ord || 0)); renderSvcs();
-    $("seedinfo").textContent = "في قاعدة البيانات: " + services.length + " نشاط · في data.js: " + (window.SERVICES || []).length;
-  }, e => console.error(e)));
+  if (pollTimer) return;
+  refresh();
+  pollTimer = setInterval(refresh, 20000);
 }
 
 // عدّاد الطلبات المستنية: في الهيدر وفي عنوان التاب.
@@ -176,15 +181,10 @@ function renderReqs() {
 }
 async function approve(id) {
   const r = reqs.find(x => x.id === id); if (!r) return;
-  const { writeBatch, doc, collection, serverTimestamp } = f.fs;
-  const b = writeBatch(f.db), ref = doc(collection(f.db, "services"));
-  b.set(ref, { n: r.n, c: r.c, p: r.p, d: [r.a, r.d].filter(Boolean).join("، "), ord: Date.now(), v: true, createdAt: serverTimestamp(), fromRequest: id });
-  b.update(doc(f.db, "requests", id), { status: "approved", reviewedAt: serverTimestamp(), serviceId: ref.id });
-  await b.commit(); toast("اتنشر في التطبيق ✅");
+  await SB.approveRequest(r); toast("اتنشر في التطبيق ✅");
 }
 async function reject(id) {
-  const { doc, updateDoc, serverTimestamp } = f.fs;
-  await updateDoc(doc(f.db, "requests", id), { status: "rejected", reviewedAt: serverTimestamp() }); toast("اترفض");
+  await SB.rejectRequest(id); toast("اترفض");
 }
 
 // ---------- Suggested news (user submissions) ----------
@@ -200,15 +200,10 @@ function renderNreqs() {
 }
 async function approveNews(id) {
   const r = newsReqs.find(x => x.id === id); if (!r) return;
-  const { writeBatch, doc, collection, serverTimestamp } = f.fs;
-  const b = writeBatch(f.db), ref = doc(collection(f.db, "news"));
-  b.set(ref, { t: r.t, b: r.b || "", type: r.type || "news", at: serverTimestamp() });
-  b.update(doc(f.db, "newsRequests", id), { status: "approved", reviewedAt: serverTimestamp(), newsId: ref.id });
-  await b.commit(); toast("اتنشر الخبر ✅");
+  await SB.approveNewsRequest(r); toast("اتنشر الخبر ✅");
 }
 async function rejectNews(id) {
-  const { doc, updateDoc, serverTimestamp } = f.fs;
-  await updateDoc(doc(f.db, "newsRequests", id), { status: "rejected", reviewedAt: serverTimestamp() }); toast("اترفض");
+  await SB.rejectNewsRequest(id); toast("اترفض");
 }
 
 // ---------- News ----------
@@ -222,9 +217,10 @@ $("nf").addEventListener("submit", async e => {
   await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   const fd = new FormData(e.target), d = Object.fromEntries(fd);
   const notify = !!fd.get("notify");
+  // الأخبار بقت على Supabase، والإشعارات لسه على Firebase (pushQueue).
   const { addDoc, collection, serverTimestamp } = f.fs;
   try {
-    const ref = await addDoc(collection(f.db, "news"), { t: d.t.trim(), b: (d.b || "").trim(), type: d.type, at: serverTimestamp() });
+    const ref = await SB.addNews({ t: d.t.trim(), b: (d.b || "").trim(), type: d.type });
     // الإشعارات يدوية بس: بتتبعت لو علّم «بلّغ الناس»، وإلا مفيش أي إرسال.
     if (notify) {
       try {
@@ -245,8 +241,9 @@ $("nf").addEventListener("submit", async e => {
       toast("اتنشر الخبر ✅");
     }
     e.target.reset();
+    await refresh();
   }
-  catch (err) { console.error(err); toast("مشكلة في النشر") }
+  catch (err) { console.error(err); toast("مشكلة في النشر: " + ((err && err.message) || err)) }
 });
 
 // ---------- Services ----------
@@ -269,14 +266,15 @@ $("sf").addEventListener("submit", async e => {
   e.preventDefault();
   await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   const fm = e.target;
-  const { doc, setDoc, addDoc, collection, deleteField } = f.fs;
-  const data = { n: fm.n.value.trim(), c: fm.c.value, sp: fm.sp.value.trim(), p: fm.p.value.replace(/\s/g, ""), d: fm.d.value.trim() };
-  ["h24", "v", "away"].forEach(k => data[k] = fm[k].checked ? 1 : deleteField());
+  const data = {
+    n: fm.n.value.trim(), c: fm.c.value, sp: fm.sp.value.trim(),
+    p: fm.p.value.replace(/\s/g, ""), d: fm.d.value.trim(),
+    h24: fm.h24.checked, v: fm.v.checked, away: fm.away.checked
+  };
   try {
-    if (fm.sid.value) await setDoc(doc(f.db, "services", fm.sid.value), data, { merge: true });
-    else { ["h24", "v", "away"].forEach(k => { if (!fm[k].checked) delete data[k] }); await addDoc(collection(f.db, "services"), { ...data, ord: Date.now() }) }
-    fm.hidden = true; toast("اتحفظ ✅");
-  } catch (err) { console.error(err); toast("مشكلة في الحفظ") }
+    await SB.saveService(fm.sid.value || "", data);
+    fm.hidden = true; toast("اتحفظ ✅"); await refresh();
+  } catch (err) { console.error(err); toast("مشكلة في الحفظ: " + ((err && err.message) || err)) }
 });
 
 // ---------- Seed / backup ----------
@@ -284,13 +282,9 @@ async function seed() {
   const src = window.SERVICES || [];
   if (!src.length) return toast("data.js فاضي أو مش متحمّل");
   if (!confirm("رفع " + src.length + " نشاط من data.js لقاعدة البيانات؟")) return;
-  const { writeBatch, doc } = f.fs;
-  for (let i = 0; i < src.length; i += 400) {
-    const b = writeBatch(f.db);
-    src.slice(i, i + 400).forEach(s => { const { id, ...rest } = s; b.set(doc(f.db, "services", String(id)), { ...rest, ord: id }, { merge: true }) });
-    await b.commit();
-  }
-  toast("اترفع " + src.length + " نشاط ✅");
+  const n = await SB.seedServices(src);
+  toast("اترفع " + n + " نشاط ✅");
+  await refresh();
 }
 function backup() {
   const rows = services.map(s => { const o = { id: s.ord ?? s.id }; ["n", "c", "sp", "p", "d", "h24", "away", "v"].forEach(k => { if (s[k] !== undefined && s[k] !== "") o[k] = s[k] }); return JSON.stringify(o) });
@@ -319,14 +313,15 @@ document.addEventListener("click", async e => {
       case "reject": if (confirm("رفض الطلب؟")) await reject(id); break;
       case "approve-news": b.disabled = true; await approveNews(id); break;
       case "reject-news": if (confirm("رفض الخبر؟")) await rejectNews(id); break;
-      case "del-news": if (confirm("حذف الخبر؟")) await deleteDoc(doc(f.db, "news", id)); break;
-      case "del-svc": if (confirm("حذف النشاط نهائيًا؟")) await deleteDoc(doc(f.db, "services", id)); break;
-      case "toggle-away": { const s = services.find(x => x.id === id); await updateDoc(doc(f.db, "services", id), { away: s.away ? deleteField() : 1 }); break }
+      case "del-news": if (confirm("حذف الخبر؟")) await SB.deleteNews(id); break;
+      case "del-svc": if (confirm("حذف النشاط نهائيًا؟")) await SB.deleteService(id); break;
+      case "toggle-away": { const s = services.find(x => x.id === id); if (s) await SB.saveService(id, { ...s, away: !s.away }); break }
       case "edit": openEdit(services.find(x => x.id === id)); break;
       case "new-svc": openEdit(null); break;
       case "cancel-edit": $("sf").hidden = true; break;
       case "seed": b.disabled = true; await seed(); b.disabled = false; break;
       case "backup": backup(); break;
     }
+    if (["approve", "reject", "approve-news", "reject-news", "del-news", "del-svc", "toggle-away"].includes(b.dataset.act)) await refresh();
   } catch (err) { console.error(err); toast("حصلت مشكلة: " + (err.code || err.message)); b.disabled = false }
 });
