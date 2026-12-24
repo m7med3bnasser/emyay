@@ -43,7 +43,7 @@ async function listDevices(collectionId) {
     const r = await call(url);
     if (isQuota(r)) { console.log("quota exceeded — " + collectionId + " هيتأجل للتشغيل الجاي"); return out; }
     if (!r.ok) throw new Error(collectionId + " " + r.status + " " + JSON.stringify(r.body).slice(0, 300));
-    for (const d of r.body.documents || []) out.push({ name: d.name, token: (d.fields && d.fields.t && d.fields.t.stringValue) || d.name.split("/").pop() });
+    for (const d of r.body.documents || []) out.push({ name: d.name, token: (d.fields && d.fields.t && d.fields.t.stringValue) || d.name.split("/").pop(), ua: (d.fields && d.fields.ua && d.fields.ua.stringValue) || "" });
     pageToken = r.body.nextPageToken || "";
   } while (pageToken);
   return out;
@@ -119,7 +119,7 @@ const reqs = await runQuery("newsRequests", "status", "pending", 10);
 if (reqs && reqs.length) {
   const fresh = reqs.filter(d => !(d.fields && d.fields.notified && d.fields.notified.booleanValue));
   if (fresh.length) {
-    const admins = await listDevices("adminDevices");
+    const admins = (await listDevices("devices")).filter(d => String(d.ua || "").indexOf("admin|") === 0);
     if (!admins.length) {
       console.log("admin review: " + fresh.length + " جديدة بس مفيش جهاز أدمن مسجّل");
     } else {
