@@ -15,6 +15,10 @@ document.querySelectorAll("select.cats").forEach(s => s.innerHTML = CATS.map(c =
 
 // حالة الصفحة: تتعرّف قبل أي استدعاء، عشان مفيش قراءة لمتغير لسه ما اتعملش.
 let f = null, unsub = [], services = [], news = [], reqs = [], newsReqs = [];
+let liveOn = false;
+function startLive(){ if (liveOn || document.hidden) return; listen(); liveOn = true; }
+function stopLive(){ if(!liveOn) return; unsub.forEach(u=>u()); unsub=[]; liveOn=false; }
+document.addEventListener("visibilitychange", () => { document.hidden ? stopLive() : startLive(); });
 let ready = null;
 
 if (!DB.configured) {
@@ -45,13 +49,13 @@ async function start() {
 
   const { onAuthStateChanged } = f.au;
   onAuthStateChanged(f.auth, async user => {
-    unsub.forEach(u => u()); unsub = [];
+    unsub.forEach(u => u()); unsub = []; liveOn = false;
     if (!user) return show("login");
     const { doc, getDoc } = f.fs;
     let ok = false;
     try { ok = (await getDoc(doc(f.db, "admins", user.uid))).exists() } catch (e) { console.error(e) }
     if (!ok) { $("uid").textContent = user.uid; return show("noadmin") }
-    show("panel"); listen(); syncGoogleLink(); registerAdminDevice();
+    show("panel"); startLive(); syncGoogleLink(); registerAdminDevice();
   });
   return f;
 }
