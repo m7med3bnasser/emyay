@@ -135,12 +135,25 @@ function setSync(t){const el=$("sync");if(el)el.textContent=t}
 index();renderHome();route();
 
 if(DB.configured){
-  setSync("⏳ جاري التحديث…");
-  DB.watchServices(list=>{
-    if(list.length){SERVICES=list;index();rerender()}
-    setSync(navigator.onLine?"🟢 محدّث":"📴 بدون إنترنت — آخر نسخة محفوظة");
-  },err=>{console.error(err);setSync("⚠️ تعذّر الاتصال — بيانات محفوظة")});
-  DB.watchNews(list=>{NEWS=list;rerender()},err=>console.error(err));
+  // التحديث الحيّ بيشتغل بس والتطبيق ظاهر على الشاشة، وبيقف أول ما المستخدم يخرج أو التاب يتخفي.
+  let unsubS = null, unsubN = null;
+  const liveOn = () => !!(unsubS || unsubN);
+  const startLive = () => {
+    if (liveOn() || document.hidden) return;
+    setSync("⏳ جاري التحديث…");
+    unsubS = DB.watchServices(list=>{
+      if(list.length){SERVICES=list;index();rerender()}
+      setSync(navigator.onLine?"🟢 محدّث":"📴 بدون إنترنت — آخر نسخة محفوظة");
+    },err=>{console.error(err);setSync("⚠️ تعذّر الاتصال — بيانات محفوظة")});
+    unsubN = DB.watchNews(list=>{NEWS=list;rerender()},err=>console.error(err));
+  };
+  const stopLive = () => {
+    try { if(unsubS) unsubS(); if(unsubN) unsubN(); } catch(e) {}
+    unsubS = unsubN = null;
+  };
+  document.addEventListener("visibilitychange", () => { document.hidden ? stopLive() : startLive(); });
+  window.addEventListener("pagehide", stopLive);
+  startLive();
 }else{
   setSync("وضع تجريبي (بيانات محلية)");
 }
