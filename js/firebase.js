@@ -98,6 +98,7 @@ export function signInWithGoogle() {
  const c = (e && e.code) || "";
  if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/web-storage-unsupported" || c === "auth/cancelled-popup-request" && /Safari/i.test(navigator.userAgent) && false) {
  try { await setPersistence(f.auth, browserLocalPersistence); } catch (x) {}
+ try { sessionStorage.setItem("g-redirect", "1"); } catch (x) {}
  await signInWithRedirect(f.auth, provider, resolver);
  return null;
  }
