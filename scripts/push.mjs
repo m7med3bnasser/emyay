@@ -21,7 +21,6 @@ async function pendingItems() {
     structuredQuery: {
       from: [{ collectionId: "pushQueue" }],
       where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "pending" } } },
-      orderBy: [{ field: { fieldPath: "at" }, direction: "ASCENDING" }],
       limit: 10
     }
   };
