@@ -85,6 +85,15 @@ async function waitReady() {
   return f;
 }
 
+// الدخول بكلمة السر: الكود كله موجود زي ما هو، والفورم مخفي بس.
+// لو رجّعت الباسورد للاكونت، خلي القيمة true وارجع الفورم.
+const SHOW_PASSWORD_FORM = false;
+if (!SHOW_PASSWORD_FORM) {
+  const lf = $("lf"); if (lf) lf.hidden = true;
+  const gm = $("gmsg"); if (gm) gm.hidden = true;
+  const pn = $("pwnote"); if (pn) pn.hidden = false;
+}
+
 const GB = $("gbtn");
 if (GB) GB.addEventListener("click", async () => {
   const b = $("gbtn");
