@@ -129,11 +129,11 @@ $("lf").addEventListener("submit", async e => {
 });
 
 function listen() {
-  const { collection, onSnapshot, query, where, orderBy } = f.fs;
+  const { collection, onSnapshot, query, where, orderBy, limit } = f.fs;
   unsub.push(onSnapshot(query(collection(f.db, "requests"), where("status", "==", "pending")), s => {
     reqs = s.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => ms(b.at) - ms(a.at)); renderReqs();
   }, e => console.error(e)));
-  unsub.push(onSnapshot(query(collection(f.db, "news"), orderBy("at", "desc")), s => {
+  unsub.push(onSnapshot(query(collection(f.db, "news"), orderBy("at", "desc"), limit(60)), s => {
     news = s.docs.map(d => ({ ...d.data(), id: d.id })); renderNews();
   }, e => console.error(e)));
   unsub.push(onSnapshot(query(collection(f.db, "newsRequests"), where("status", "==", "pending")), s => {
