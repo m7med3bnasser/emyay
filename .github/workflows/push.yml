@@ -1,0 +1,23 @@
+# بيبعت إشعارات الأخبار من طابور pushQueue كل ٥ دقايق.
+# مفيش أي سر مخزّن: الهوية بتيجي من GitHub OIDC عبر Workload Identity Federation.
+name: Send news push notifications
+on:
+  schedule: [{ cron: "*/5 * * * *" }]
+  workflow_dispatch:
+permissions: { contents: read, id-token: write }
+concurrency: { group: push, cancel-in-progress: false }
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
+          service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
+      - name: Send pending pushes
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PROJECT_ID: news-13f29
+        run: node scripts/push.mjs
