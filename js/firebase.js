@@ -85,49 +85,30 @@ export async function submitNewsRequest(r) {
 }
 
 // ---------- Google sign-in ----------
-// على الموبايل (سفاري على الآيفون بيمنع النوافذ) بنستخدم التحويل، وعلى الديسكتوب نافذة صغيرة
-// وبعدها تحويل لو النافذة اتمنعت. النتيجة بترجع من getRedirectResult في أول تحميل للصفحة.
-function preferRedirect() {
- if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "")) return true;
- try { if (window.matchMedia && window.matchMedia("(max-width: 820px)").matches) return true; } catch (e) {}
- return false;
-}
-
+// التحويل (redirect) على كل الأجهزة: سفاري على الآيفون بيمنع النوافذ الصغيرة،
+// والتحويل بيشتغل في كل المتصفحات. الرجوع بيتقرا في getRedirectResult أول ما الصفحة تحمّل.
 export async function signInWithGoogle() {
  const f = await init(); if (!f) throw new Error("not-configured");
- const { GoogleAuthProvider, signInWithPopup, signInWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
+ const { GoogleAuthProvider, signInWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
  const provider = new GoogleAuthProvider();
  try { await setPersistence(f.auth, browserLocalPersistence); } catch (e) {}
- const resolver = browserPopupRedirectResolver || undefined;
- if (preferRedirect()) { await signInWithRedirect(f.auth, provider, resolver); return null; }
- try { return await signInWithPopup(f.auth, provider, resolver); }
- catch (e) {
- const c = (e && e.code) || "";
- if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment" || c === "auth/web-storage-unsupported") {
- await signInWithRedirect(f.auth, provider, resolver); return null;
- }
- throw e;
- }
+ await signInWithRedirect(f.auth, provider, browserPopupRedirectResolver || undefined);
+ return null;
 }
 
-// ربط جوجل بالحساب اللي داخل بكلمة السر: نفس الـ UID، فكل حاجة تفضل زي ما هي.
+// ربط جوجل بالحساب اللي داخل بكلمة السر (نفس الـ UID). مش مستخدم دلوقتي لكن سايبينه.
 export async function linkGoogle() {
  const f = await init(); if (!f) throw new Error("not-configured");
  const user = f.auth.currentUser;
  if (!user) throw Object.assign(new Error("not-signed-in"), { code: "auth/requires-recent-login" });
- const { GoogleAuthProvider, linkWithPopup, linkWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
+ const { GoogleAuthProvider, linkWithRedirect, setPersistence, browserLocalPersistence, browserPopupRedirectResolver } = f.au;
  const provider = new GoogleAuthProvider();
  try { await setPersistence(f.auth, browserLocalPersistence); } catch (e) {}
- const resolver = browserPopupRedirectResolver || undefined;
- if (preferRedirect()) { await linkWithRedirect(user, provider, resolver); return null; }
- try { return await linkWithPopup(user, provider, resolver); }
- catch (e) {
- const c = (e && e.code) || "";
- if (c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment") { await linkWithRedirect(user, provider, resolver); return null; }
- throw e;
- }
+ await linkWithRedirect(user, provider, browserPopupRedirectResolver || undefined);
+ return null;
 }
 
+// نتيجة الرجوع من جوجل (تسجيل دخول أو ربط). أي خطأ بيوصل للصفحة عشان يتعرض للمستخدم.
 export async function redirectResult() {
  const f = await init(); if (!f) return null;
  try { return await f.au.getRedirectResult(f.auth); }
