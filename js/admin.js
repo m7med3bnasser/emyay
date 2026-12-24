@@ -95,16 +95,14 @@ if (!SHOW_PASSWORD_FORM) {
 }
 
 const GB = $("gbtn");
-if (GB) GB.addEventListener("click", async () => {
-  const b = $("gbtn");
+if (GB) GB.addEventListener("click", () => {
+  const b = GB;
   if (b.dataset.busy) return;
   b.dataset.busy = "1"; b.disabled = true; $("gmsg").textContent = "بفتح جوجل…";
-  try {
-    await waitReady();
-    if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
-    await DB.signInWithGoogle();
-  } catch (e) { googleError(e); }
-  finally { delete b.dataset.busy; b.disabled = false; $("gmsg").textContent = "أو بالإيميل وكلمة السر"; }
+  // من غير await قبل النداء: عشان النافذة تتفتح جوه ضغطة المستخدم.
+  DB.signInWithGoogle()
+    .catch(googleError)
+    .finally(() => { delete b.dataset.busy; b.disabled = false; $("gmsg").textContent = "أو بالإيميل وكلمة السر"; });
 });
 
 $("lf").addEventListener("submit", async e => {
