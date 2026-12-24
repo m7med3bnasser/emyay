@@ -10,6 +10,13 @@ const SW_URL = "./firebase-messaging-sw.js";
 function isIOS() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 }
+// متصفح جوه تطبيق (فيسبوك/إنستجرام/ماسنجر/تيك توك/WebView أندرويد) مش بيدّي إشعارات،
+// فمنعرضش زرار مش هيعمل حاجة. ملاحظة التثبيت في install.js بتقول لهم يفتحوا من سفاري أو كروم.
+function isInApp() {
+  const ua = navigator.userAgent || "";
+  return /FBAN|FBAV|FB_IAB|FB4A|FB_APP|Messenger|Instagram|musical_ly|BytedanceWebview|TikTok/i.test(ua) ||
+    (/Android/i.test(ua) && /;\s*wv\)/i.test(ua));
+}
 function isInstalled() {
   return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 }
@@ -60,8 +67,9 @@ const btn = document.getElementById("nbtn");
 const note = document.getElementById("nmsg");
 if (btn) {
   const st = status();
-  if (st === "unsupported" || st === "denied" || st === "granted") {
+  if (isInApp() || st === "unsupported" || st === "denied" || st === "granted") {
     btn.hidden = true;
+    if (note) note.hidden = true;
   } else {
     btn.hidden = false;
     if (st === "ios-install" && note) {
