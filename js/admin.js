@@ -92,7 +92,7 @@ async function waitReady() {
 
 // الدخول بكلمة السر: الكود كله موجود زي ما هو، والفورم مخفي بس.
 // لو رجّعت الباسورد للاكونت، خلي القيمة true وارجع الفورم.
-const SHOW_PASSWORD_FORM = false;
+const SHOW_PASSWORD_FORM = true;
 if (!SHOW_PASSWORD_FORM) {
   const lf = $("lf"); if (lf) lf.hidden = true;
   const gm = $("gmsg"); if (gm) gm.hidden = true;
@@ -100,6 +100,14 @@ if (!SHOW_PASSWORD_FORM) {
 }
 
 const GB = $("gbtn");
+// جوجل مش شغال على سفاري في الآيفون: الـ handler على دومين تاني وSafari بيرجع الصفحة
+// من غير نتيجة. فبنشيل الزرار هناك ونقول له يدخل بالإيميل وكلمة السر.
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (IS_IOS && GB) {
+  GB.hidden = true;
+  const gm = $("gmsg"); if (gm) gm.hidden = true;
+  const gn = $("gnote"); if (gn) gn.hidden = false;
+}
 if (GB) GB.addEventListener("click", () => {
   const b = GB;
   if (b.dataset.busy) return;
@@ -195,9 +203,33 @@ function renderNews() {
 }
 $("nf").addEventListener("submit", async e => {
   await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
-  e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+  e.preventDefault();
+  const fd = new FormData(e.target), d = Object.fromEntries(fd);
+  const notify = !!fd.get("notify");
   const { addDoc, collection, serverTimestamp } = f.fs;
-  try { await addDoc(collection(f.db, "news"), { t: d.t.trim(), b: (d.b || "").trim(), type: d.type, at: serverTimestamp() }); e.target.reset(); toast("اتنشر الخبر ✅") }
+  try {
+    const ref = await addDoc(collection(f.db, "news"), { t: d.t.trim(), b: (d.b || "").trim(), type: d.type, at: serverTimestamp() });
+    // الإشعارات يدوية بس: بتتبعت لو علّم «بلّغ الناس»، وإلا مفيش أي إرسال.
+    if (notify) {
+      try {
+        await addDoc(collection(f.db, "pushQueue"), {
+          title: d.t.trim().slice(0, 120),
+          body: (d.b || "").trim().slice(0, 300),
+          newsId: ref.id,
+          tag: "news-" + ref.id,
+          status: "pending",
+          at: serverTimestamp()
+        });
+        toast("اتنشر ✅ وهيتبعت إشعار للقرية");
+      } catch (qe) {
+        console.error(qe);
+        toast("اتنشر ✅ بس الإشعار ما اتسجلش");
+      }
+    } else {
+      toast("اتنشر الخبر ✅");
+    }
+    e.target.reset();
+  }
   catch (err) { console.error(err); toast("مشكلة في النشر") }
 });
 
