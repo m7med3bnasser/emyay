@@ -88,7 +88,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .sheetbox ol{margin:0 0 12px;padding-inline-start:20px;color:var(--mut);font-size:.9rem;line-height:1.8}
 
 /* --- زرار تبديل الوضع (نهاري/ليلي) --- */
-:root{--fab:54px;--fabup:18px;--navh:58px;--nr:calc(var(--fab) / 2 + 5px);--cy:calc(var(--fab) / 2 - var(--fabup))}
+:root{--fab:54px;--fabup:18px;--navh:68px;--nr:calc(var(--fab) / 2 + 5px);--cy:calc(var(--fab) / 2 - var(--fabup))}
 header{position:relative}
 .tbtn{position:absolute;inset-inline-end:12px;top:12px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:inherit;font-size:1.05rem;line-height:1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tbtn:active{transform:scale(.94)}
