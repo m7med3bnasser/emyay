@@ -102,12 +102,6 @@ if (!SHOW_PASSWORD_FORM) {
 const GB = $("gbtn");
 // جوجل مش شغال على سفاري في الآيفون: الـ handler على دومين تاني وSafari بيرجع الصفحة
 // من غير نتيجة. فبنشيل الزرار هناك ونقول له يدخل بالإيميل وكلمة السر.
-const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-if (IS_IOS && GB) {
-  GB.hidden = true;
-  const gm = $("gmsg"); if (gm) gm.hidden = true;
-  const gn = $("gnote"); if (gn) gn.hidden = false;
-}
 if (GB) GB.addEventListener("click", () => {
   const b = GB;
   if (b.dataset.busy) return;
