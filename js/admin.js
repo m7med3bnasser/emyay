@@ -174,6 +174,7 @@ async function registerAdminDevice() {
 function renderReqs() {
   $("rc").textContent = reqs.length ? "(" + reqs.length + ")" : ""; updateBadge();
   $("reqs").innerHTML = reqs.map(r => '<div class="adm"><h3>' + esc(r.n) + '</h3>' +
+    (r.o ? '<p>👤 صاحب النشاط: <b>' + esc(r.o) + '</b></p>' : '<p class="muted">👤 صاحب النشاط: مش مكتوب</p>') +
     '<p><span class="tag">' + esc(r.c) + '</span> 📞 ' + esc(r.p) + '</p><p>📍 ' + esc(r.a) + '</p>' + (r.d ? '<p>' + esc(r.d) + '</p>' : '') +
     '<p class="muted">' + fmt(r.at) + '</p>' +
     '<div class="btns"><button class="btn pri" data-act="approve" data-id="' + r.id + '">✔ قبول ونشر</button><button class="btn red" data-act="reject" data-id="' + r.id + '">✖ رفض</button></div></div>').join("")

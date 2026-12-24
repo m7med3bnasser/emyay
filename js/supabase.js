@@ -61,6 +61,7 @@ export function submitRequest(r) {
     method: "POST",
     body: [{
       n: String(r.n || "").trim(),
+      o: String(r.o || "").trim(),
       c: String(r.c || ""),
       p: String(r.p || "").replace(/\s/g, ""),
       a: String(r.a || "").trim(),
@@ -98,7 +99,7 @@ export const watchNews = (cb, onErr, every) => poll(listNews, cb, onErr, every |
 // ---------- لوحة الأدمن ----------
 export const adminServices = () => req("services?select=id,n,c,sp,p,d,h24,away,v,ord&order=ord.asc", AUTH);
 export const adminNews = () => req("news?select=id,t,b,type,at&order=at.desc&limit=60", AUTH);
-export const adminRequests = () => req("requests?select=id,n,c,p,a,d,status,at&status=eq.pending&order=at.desc", AUTH);
+export const adminRequests = () => req("requests?select=id,n,o,c,p,a,d,status,at&status=eq.pending&order=at.desc", AUTH);
 export const adminNewsRequests = () => req("news_requests?select=id,t,b,type,status,at&status=eq.pending&order=at.desc", AUTH);
 
 export async function isAdmin(uid) {

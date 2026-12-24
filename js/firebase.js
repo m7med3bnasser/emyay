@@ -44,7 +44,7 @@ export async function watchNews(cb, onErr) {
 export async function submitRequest(r) {
   const f = await init(); if (!f) throw new Error("not-configured");
   const { collection, addDoc, serverTimestamp } = f.fs;
-  const doc = { n: r.n.trim(), c: r.c, p: r.p.replace(/\s/g, ""), a: r.a.trim(), d: (r.d || "").trim(), status: "pending", at: serverTimestamp() };
+  const doc = { n: r.n.trim(), o: String(r.o || "").trim(), c: r.c, p: r.p.replace(/\s/g, ""), a: r.a.trim(), d: (r.d || "").trim(), status: "pending", at: serverTimestamp() };
   return addDoc(collection(f.db, "requests"), doc);
 }
 
