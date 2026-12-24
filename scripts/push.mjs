@@ -1,4 +1,4 @@
-// بيبعت إشعارات الأخبار من طابور pushQueue.
+// بيبعت إشعارات الأخبار من طابور pushQueue، وبيبلّغ الأدمن بأي خبر مقترح جديد.
 // بيشتغل من GitHub Actions بهوية مؤقتة (Workload Identity Federation) — مفيش أي مفتاح مخزّن.
 const PROJECT = process.env.PROJECT_ID || "news-13f29";
 const TOKEN = process.env.ACCESS_TOKEN;
@@ -16,26 +16,33 @@ async function call(url, opts = {}) {
   return { ok: r.ok, status: r.status, body };
 }
 
-async function pendingItems() {
+// حصة Firestore اليومية: لو خلصت، منعملش فشل — الطابور بيفضل زي ما هو وبنبعت أول ما ترجع.
+function isQuota(r) {
+  return r && (r.status === 429 || /RESOURCE_EXHAUSTED/.test(JSON.stringify(r.body || "")));
+}
+
+async function runQuery(collectionId, fieldName, value, limit) {
   const q = {
     structuredQuery: {
-      from: [{ collectionId: "pushQueue" }],
-      where: { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "pending" } } },
-      limit: 10
+      from: [{ collectionId }],
+      where: { fieldFilter: { field: { fieldPath: fieldName }, op: "EQUAL", value: { stringValue: value } } },
+      limit
     }
   };
   const r = await call(`${FS}:runQuery`, { method: "POST", body: JSON.stringify(q) });
-  if (!r.ok) throw new Error("runQuery " + r.status + " " + JSON.stringify(r.body).slice(0, 300));
+  if (isQuota(r)) { console.log("quota exceeded — " + collectionId + " هيتأجل للتشغيل الجاي"); return null; }
+  if (!r.ok) throw new Error("runQuery " + collectionId + " " + r.status + " " + JSON.stringify(r.body).slice(0, 300));
   return (r.body || []).filter(x => x.document).map(x => x.document);
 }
 
-async function allDevices() {
+async function listDevices(collectionId) {
   const out = [];
   let pageToken = "";
   do {
-    const url = `${FS}/devices?pageSize=300${pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : ""}`;
+    const url = `${FS}/${collectionId}?pageSize=300${pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : ""}`;
     const r = await call(url);
-    if (!r.ok) throw new Error("devices " + r.status + " " + JSON.stringify(r.body).slice(0, 300));
+    if (isQuota(r)) { console.log("quota exceeded — " + collectionId + " هيتأجل للتشغيل الجاي"); return out; }
+    if (!r.ok) throw new Error(collectionId + " " + r.status + " " + JSON.stringify(r.body).slice(0, 300));
     for (const d of r.body.documents || []) out.push({ name: d.name, token: (d.fields && d.fields.t && d.fields.t.stringValue) || d.name.split("/").pop() });
     pageToken = r.body.nextPageToken || "";
   } while (pageToken);
@@ -48,7 +55,7 @@ async function sendOne(token, data) {
     body: JSON.stringify({
       message: {
         token,
-        data: { title: data.title, body: data.body, url: "./", tag: data.tag || "emyay-news" },
+        data: { title: String(data.title || ""), body: String(data.body || ""), url: data.url || "./", tag: String(data.tag || "emyay-news") },
         webpush: { headers: { TTL: "86400", Urgency: "high" } }
       }
     })
@@ -59,10 +66,11 @@ async function deleteDevice(name) {
   await call(`https://firestore.googleapis.com/v1/${name}`, { method: "DELETE" });
 }
 
-async function markSent(name) {
-  await call(`https://firestore.googleapis.com/v1/${name}?updateMask.fieldPaths=status`, {
+async function patchField(name, key, value) {
+  const path = name.split("/documents/")[1];
+  await call(`${FS}/${path}?updateMask.fieldPaths=${key}`, {
     method: "PATCH",
-    body: JSON.stringify({ fields: { status: { stringValue: "sent" } } })
+    body: JSON.stringify({ fields: { [key]: value } })
   });
 }
 
@@ -72,13 +80,7 @@ function field(doc, k) {
   return f.stringValue || f.integerValue || f.timestampValue || "";
 }
 
-const items = await pendingItems();
-if (!items.length) { console.log("nothing pending"); process.exit(0); }
-const devices = await allDevices();
-console.log(`pending=${items.length} devices=${devices.length}`);
-
-for (const item of items) {
-  const payload = { title: field(item, "title"), body: field(item, "body"), tag: field(item, "tag") };
+async function fanout(devices, payload) {
   let ok = 0, dead = 0, fail = 0;
   for (const dev of devices) {
     const r = await sendOne(dev.token, payload);
@@ -92,6 +94,46 @@ for (const item of items) {
       console.log("send failed", r.status, code.slice(0, 160));
     }
   }
-  await markSent(item.name);
-  console.log(`sent ok=${ok} removed=${dead} failed=${fail} item=${item.name.split("/").pop()}`);
+  return { ok, dead, fail };
+}
+
+// ---------- ١) أخبار الأدمن للناس ----------
+const items = await runQuery("pushQueue", "status", "pending", 10);
+if (items === null) process.exit(0);
+
+if (items.length) {
+  const devices = await listDevices("devices");
+  console.log(`pending=${items.length} devices=${devices.length}`);
+  for (const item of items) {
+    const payload = { title: field(item, "title"), body: field(item, "body"), tag: field(item, "tag"), url: "./" };
+    const res = await fanout(devices, payload);
+    await patchField(item.name, "status", { stringValue: "sent" });
+    console.log(`sent ok=${res.ok} removed=${res.dead} failed=${res.fail} item=${item.name.split("/").pop()}`);
+  }
+} else {
+  console.log("nothing pending");
+}
+
+// ---------- ٢) تنبيه الأدمن بأي خبر مقترح جديد ----------
+const reqs = await runQuery("newsRequests", "status", "pending", 10);
+if (reqs && reqs.length) {
+  const fresh = reqs.filter(d => !(d.fields && d.fields.notified && d.fields.notified.booleanValue));
+  if (fresh.length) {
+    const admins = await listDevices("adminDevices");
+    if (!admins.length) {
+      console.log("admin review: " + fresh.length + " جديدة بس مفيش جهاز أدمن مسجّل");
+    } else {
+      for (const item of fresh) {
+        const payload = {
+          title: "📨 خبر جديد محتاج مراجعة",
+          body: field(item, "t").slice(0, 140),
+          tag: "review-" + item.name.split("/").pop(),
+          url: "./admin.html"
+        };
+        const res = await fanout(admins, payload);
+        await patchField(item.name, "notified", { booleanValue: true });
+        console.log(`admin notified ok=${res.ok} removed=${res.dead} failed=${res.fail} item=${item.name.split("/").pop()}`);
+      }
+    }
+  }
 }
