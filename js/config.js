@@ -9,3 +9,10 @@ export const firebaseConfig = {
   appId: "1:126791956987:web:5da3d057245c6a58aeb35e",
   measurementId: "G-JD9NR5VT5S"
 };
+
+// إعدادات مشروع Supabase (البيانات: الأنشطة، الأخبار، الطلبات).
+// المفتاح ده عام (publishable) ومأمّن بسياسات RLS على قاعدة البيانات.
+export const supabaseConfig = {
+  url: "https://bdsrvhcqntmwzdkennla.supabase.co",
+  key: "sb_publishable_5Auparr-JU083mqvpHd-uw_hwbU2eCA"
+};
