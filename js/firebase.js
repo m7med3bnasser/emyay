@@ -2,7 +2,30 @@
 import { firebaseConfig } from "./config.js";
 
 const V = "10.12.2";
-const BASE = `https://www.gstatic.com/firebasejs/${V}/`;
+// Three independent CDNs: if one is blocked on a mobile network, the next is tried.
+const BASES = [
+  `https://www.gstatic.com/firebasejs/${V}/`,
+  `https://cdn.jsdelivr.net/npm/firebase@${V}/`,
+  `https://esm.sh/firebase@${V}/`
+];
+export let sdkBase = null;
+async function loadSDK() {
+  const errors = [];
+  for (const base of BASES) {
+    let urls;
+    if (base.indexOf("esm.sh") > -1) urls = [base + "app", base + "firestore", base + "auth"];
+    else if (base.indexOf("jsdelivr") > -1) urls = [base + "app/+esm", base + "firestore/+esm", base + "auth/+esm"];
+    else urls = [base + "firebase-app.js", base + "firebase-firestore.js", base + "firebase-auth.js"];
+    try {
+      const mods = await Promise.all(urls.map(u => import(u)));
+      sdkBase = base;
+      return { app: mods[0], fs: mods[1], au: mods[2] };
+    } catch (e) {
+      errors.push(base + " -> " + ((e && e.message) || e));
+    }
+  }
+  throw new Error("مكتبة Firebase ما نزلتش من أي مصدر: " + errors.join(" | "));
+}
 export const configured = !!firebaseConfig.apiKey && !/^YOUR_/.test(firebaseConfig.apiKey);
 
 let fb = null; // { app, db, auth, fs, au }
@@ -10,11 +33,9 @@ let fb = null; // { app, db, auth, fs, au }
 export async function init() {
   if (!configured) return null;
   if (fb) return fb;
-  const [{ initializeApp }, fs, au] = await Promise.all([
-    import(BASE + "firebase-app.js"),
-    import(BASE + "firebase-firestore.js"),
-    import(BASE + "firebase-auth.js")
-  ]);
+  const sdk = await loadSDK();
+  const { initializeApp } = sdk.app;
+  const fs = sdk.fs, au = sdk.au;
   const app = initializeApp(firebaseConfig);
   let db;
   try {
