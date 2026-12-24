@@ -1,5 +1,7 @@
 :root{--bg:#f2f5f2;--sf:#fff;--ink:#14231f;--mut:#5d6f69;--line:#dbe4df;--br:#0f4c45;--bi:#fff;--sun:#e8a317;--wa:#1f9d55;--chip:#e3ece8;--red:#c0392b}
-@media(prefers-color-scheme:dark){nav{border-top-color:rgba(255,255,255,.30);box-shadow:0 -6px 18px rgba(0,0,0,.45)}:root{--bg:#0e1815;--sf:#162521;--ink:#e8f0ec;--mut:#92a8a0;--line:#26382f;--br:#58b8a8;--bi:#08201b;--sun:#f0b73a;--wa:#3ec778;--chip:#1d3029;--red:#e5705f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1815;--sf:#162521;--ink:#e8f0ec;--mut:#92a8a0;--line:#26382f;--br:#58b8a8;--bi:#08201b;--sun:#f0b73a;--wa:#3ec778;--chip:#1d3029;--red:#e5705f;color-scheme:dark}
+:root[data-theme=dark] header{background:#12302a;color:var(--ink)}
+:root[data-theme=dark] nav{border-top-color:rgba(255,255,255,.30);box-shadow:0 -6px 18px rgba(0,0,0,.45)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.6;max-width:560px;margin-inline:auto;padding:env(safe-area-inset-top) 0 90px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -82,3 +84,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .sheetbox{background:var(--sf);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-width:560px;width:100%;box-shadow:0 -8px 24px rgba(0,0,0,.25)}
 .sheetbox h3{margin:0 0 8px;font-size:1rem}
 .sheetbox ol{margin:0 0 12px;padding-inline-start:20px;color:var(--mut);font-size:.9rem;line-height:1.8}
+
+/* --- زرار تبديل الوضع (نهاري/ليلي) --- */
+header{position:relative}
+.tbtn{position:absolute;inset-inline-end:12px;top:12px;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:inherit;font-size:1.05rem;line-height:1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tbtn:active{transform:scale(.94)}
