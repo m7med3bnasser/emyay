@@ -113,7 +113,8 @@ if (GB) GB.addEventListener("click", () => {
 });
 
 $("lf").addEventListener("submit", async e => {
-  e.preventDefault(); const d = new FormData(e.target);
+  e.preventDefault();
+  const d = new FormData(e.target);
   await waitReady();
   if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   try { await f.au.signInWithEmailAndPassword(f.auth, d.get("email"), d.get("pw")) }
@@ -196,8 +197,8 @@ function renderNews() {
     '<time>' + fmt(n.at) + '</time><h3>' + esc(n.t) + '</h3><p>' + esc(n.b) + '</p></article>').join("") || '<div class="empty">مفيش أخبار.</div>';
 }
 $("nf").addEventListener("submit", async e => {
-  await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   e.preventDefault();
+  await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   const fd = new FormData(e.target), d = Object.fromEntries(fd);
   const notify = !!fd.get("notify");
   const { addDoc, collection, serverTimestamp } = f.fs;
@@ -244,8 +245,9 @@ function openEdit(s) {
   ["h24", "v", "away"].forEach(k => fm[k].checked = !!(s && s[k])); fm.scrollIntoView({ behavior: "smooth" });
 }
 $("sf").addEventListener("submit", async e => {
+  e.preventDefault();
   await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
-  e.preventDefault(); const fm = e.target;
+  const fm = e.target;
   const { doc, setDoc, addDoc, collection, deleteField } = f.fs;
   const data = { n: fm.n.value.trim(), c: fm.c.value, sp: fm.sp.value.trim(), p: fm.p.value.replace(/\s/g, ""), d: fm.d.value.trim() };
   ["h24", "v", "away"].forEach(k => data[k] = fm[k].checked ? 1 : deleteField());
