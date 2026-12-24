@@ -35,7 +35,12 @@ async function start() {
   try {
     const r = await DB.redirectResult();
     if (r && r.operationType === "link") toast("اتربط ✅ الدخول بجوجل شغال دلوقتي");
-  } catch (e) { googleError(e); }
+    // رجعنا من التحويل من غير أي نتيجة: نقول للمستخدم بدل ما نرجّعه للفورم في سكوت.
+    if (!r && !f.auth.currentUser && sessionStorage.getItem("g-redirect")) {
+      msg("الدخول بجوجل ما كمّلش. جرّب تدوس الزرار تاني، ولو حصل نفس الحاجة قوللي عشان أظبطه.");
+    }
+    try { sessionStorage.removeItem("g-redirect"); } catch (x) {}
+  } catch (e) { try { sessionStorage.removeItem("g-redirect"); } catch (x) {} googleError(e); }
 
   const { onAuthStateChanged } = f.au;
   onAuthStateChanged(f.auth, async user => {
