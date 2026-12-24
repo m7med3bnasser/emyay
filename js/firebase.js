@@ -36,7 +36,7 @@ export async function watchServices(cb, onErr) {
 export async function watchNews(cb, onErr) {
   const f = await init(); if (!f) return () => {};
   const { collection, onSnapshot, query, orderBy, limit } = f.fs;
-  return onSnapshot(query(collection(f.db, "news"), orderBy("at", "desc"), limit(30)),
+  return onSnapshot(query(collection(f.db, "news"), orderBy("at", "desc"), limit(60)),
     s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), onErr);
 }
 
