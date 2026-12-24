@@ -16,6 +16,7 @@ jobs:
         with:
           workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
           service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
+          token_format: access_token
       - name: Send pending pushes
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
