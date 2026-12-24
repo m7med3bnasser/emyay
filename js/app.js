@@ -1,6 +1,6 @@
 // خدمات امياي — public app.
 // Data source: Firestore when js/config.js is filled in, otherwise the bundled data.js.
-import * as DB from "./firebase.js";
+import * as DB from "./supabase.js";
 import { CATS } from "./cats.js";
 
 const DATA_MISSING = typeof window.SERVICES === "undefined";
@@ -23,7 +23,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;
 function norm(s){s=String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
   return s.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632)}
 function wa(p){let d=p.replace(/\D/g,"");if(d.indexOf("0020")==0)d=d.slice(2);if(d.indexOf("20")==0)return d;return "20"+d.replace(/^0/,"")}
-const ms = t => t && typeof t.toMillis === "function" ? t.toMillis() : (typeof t === "number" ? t : Date.now());
+const ms = t => typeof t === "number" ? t : typeof t === "string" ? (Date.parse(t) || Date.now()) : (t && typeof t.toMillis === "function" ? t.toMillis() : Date.now());
 function ago(t){const m=Math.floor((Date.now()-ms(t))/6e4);if(m<60)return "من "+Math.max(m,1)+" دقيقة";const h=Math.floor(m/60);if(h<24)return "من "+h+" ساعة";return "من "+Math.floor(h/24)+" يوم"}
 
 const st = {q:"",cat:"",fav:false,nt:"",lim:30,sig:""};
