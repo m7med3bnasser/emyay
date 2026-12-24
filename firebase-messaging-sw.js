@@ -1,6 +1,6 @@
 // Service worker للإشعارات (FCM). بيشتغل والموقع مقفول أو في الخلفية.
 // كل الملفات من الموقع نفسه، مفيش أي تحميل من برّه.
-importScripts("./vendor/firebase/firebase-app-compat.js", "./vendor/firebase/firebase-messaging-compat.js");
+importScripts("./sw-core.js", "./vendor/firebase/firebase-app-compat.js", "./vendor/firebase/firebase-messaging-compat.js");
 
 firebase.initializeApp({
   apiKey: "AIzaSyAId67_3YukFjSOCNbPimk7woVeT5HjWgI",
