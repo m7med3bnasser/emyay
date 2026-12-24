@@ -21,7 +21,7 @@ export function status() {
   return "default";
 }
 
-export async function enable() {
+export async function enable(opts) {
   const st = status();
   if (st !== "default" && st !== "granted") throw Object.assign(new Error(st), { code: st });
   if (Notification.permission !== "granted") {
@@ -39,7 +39,7 @@ export async function enable() {
   await setDoc(doc(f.db, "devices", token), {
     t: token,
     p: platform,
-    ua: String(navigator.userAgent).slice(0, 180),
+    ua: (opts && opts.admin ? "admin|" : "") + String(navigator.userAgent).slice(0, (opts && opts.admin ? 193 : 180)),
     lang: String(navigator.language || "ar").slice(0, 12),
     at: serverTimestamp()
   });
@@ -51,12 +51,8 @@ export async function enableAdmin() {
   const st = status();
   if (st === "unsupported" || st === "denied") return null;
   if (Notification.permission !== "granted") return null;
-  const token = await enable();
-  const f = await DB.init();
-  if (!f) return token;
-  const { doc, setDoc, serverTimestamp } = f.fs;
-  await setDoc(doc(f.db, "adminDevices", token), { t: token, at: serverTimestamp() });
-  return token;
+  // بنعلّم جهازه في نفس مستند الجهاز (ua يبدأ بـ admin|) — مفيش مجموعة جديدة ولا قاعدة جديدة.
+  return await enable({ admin: true });
 }
 
 // ربط الزرار لو موجود في الصفحة
