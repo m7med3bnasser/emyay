@@ -1,30 +1,33 @@
-// Offline shell: network first, fall back to the saved copy.
-// Firestore traffic is NOT touched here — Firestore has its own offline cache.
-const C = "emyay-v15";
-const SHELL = ["./", "./index.html", "./admin.html", "./data.js", "./manifest.webmanifest", "./icon.svg",
-  "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
-  "./css/style.css", "./js/app.js", "./js/theme.js", "./js/cats.js", "./js/firebase.js", "./js/config.js", "./js/admin.js",
-  "./vendor/firebase/firebase-app.js", "./vendor/firebase/firebase-auth.js", "./vendor/firebase/firebase-firestore.js"];
-const CACHE_HOSTS = [location.host, "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+// الـ service worker بتاع التطبيق: بيحمّل الغلاف من sw-core.js
+// وبيتعامل مع الإشعارات لو الـ subscription اتبعت له.
+importScripts("./sw-core.js");
 
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(C).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))));
-  self.skipWaiting();
+self.addEventListener("push", function (e) {
+  let payload = {};
+  try { payload = e.data ? e.data.json() : {}; } catch (x) { try { payload = { notification: { body: e.data.text() } }; } catch (y) {} }
+  const n = payload.notification || {};
+  const d = payload.data || {};
+  const title = n.title || d.title || "خدمات امياي";
+  const body = n.body || d.body || "";
+  if (!title && !body) return;
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: d.tag || "emyay-news",
+    data: { url: d.url || "./" }
+  }));
 });
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))));
-  self.clients.claim();
-});
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  if (!CACHE_HOSTS.includes(url.host)) return; // let Firebase/other APIs go straight to network
-  const p = url.pathname;
-  const fresh = p.endsWith(".js") || p.endsWith(".html") || p.endsWith("/") || e.request.mode === "navigate";
-  e.respondWith(
-    fetch(e.request, fresh ? { cache: "no-store" } : undefined).then(r => {
-      if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); }
-      return r;
-    }).catch(() => caches.match(e.request).then(m => m || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined)))
-  );
+
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf(self.registration.scope) === 0) return list[i].focus();
+    }
+    return clients.openWindow(url);
+  }));
 });
