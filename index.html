@@ -8,13 +8,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <header><h1>خدمات امياي</h1><p class="sub">كل خدمات القرية في مكان واحد</p><span class="sync" id="sync"></span></header>
 <main>
 <section id="v-home">
   <label class="search"><span aria-hidden="true">🔎</span><input id="hq" type="search" placeholder="محتاج إيه؟ دكتور، صيدلية، سبّاك…" aria-label="بحث"></label>
+  <button id="nbtn" class="btn pri" type="button" hidden style="width:100%;margin:12px 0 6px">🔔 فعّل الإشعارات</button>
+  <p id="nmsg" class="muted" hidden style="margin:0 2px 10px"></p>
   <div class="hres" id="hres" hidden></div>
   <div id="alert"></div>
   <h2>الأقسام <a href="#explore">عرض الكل</a></h2>
@@ -66,7 +68,8 @@
   <a href="#news" data-v="news"><span>📰</span>الأخبار</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
-<script src="data.js?v=15"></script>
-<script type="module" src="js/app.js?v=15"></script>
+<script src="data.js?v=16"></script>
+<script type="module" src="js/app.js?v=16"></script>
+<script type="module" src="js/notify.js?v=16"></script>
 </body>
 </html>
