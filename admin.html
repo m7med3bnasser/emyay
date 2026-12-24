@@ -8,7 +8,7 @@
 <title>لوحة الأدمن — خدمات امياي</title>
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body style="padding-bottom:30px">
 <header><h1>لوحة الأدمن</h1><p class="sub">خدمات امياي · <a href="./" style="color:inherit">رجوع للتطبيق</a></p></header>
@@ -17,6 +17,11 @@
 
   <!-- Login -->
   <section id="v-login" hidden>
+    <button class="go" type="button" id="gbtn" style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.2l7.8 6.1C12.2 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.6-10.3 6.6-17.5z"/><path fill="#FBBC05" d="M10.3 28.7A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.5 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.6-5.9c-2 1.4-4.7 2.4-7.6 2.4-6.4 0-11.8-3.7-13.7-8.8l-7.8 6.1C6.4 42.6 14.6 48 24 48z"/></svg>
+      الدخول بجوجل
+    </button>
+    <p class="muted" id="gmsg" style="text-align:center;margin:14px 0 10px">أو بالإيميل وكلمة السر</p>
     <form id="lf">
       <label>الإيميل<input name="email" type="email" required autocomplete="username"></label>
       <label>كلمة السر<input name="pw" type="password" required autocomplete="current-password"></label>
@@ -37,6 +42,11 @@
 
   <!-- Panel -->
   <section id="v-panel" hidden>
+    <div class="adm" id="glink" hidden>
+      <h3>خلي الدخول بجوجل يشتغل</h3>
+      <p>حسابك متسجل بكلمة سر. اربط جوجل مرة واحدة بس، وبعدها هتدخل بدوسة واحدة من غير باسورد.</p>
+      <div class="btns"><button class="btn pri" type="button" data-act="link-google">اربط الدخول بجوجل</button></div>
+    </div>
     <div class="tabs" id="tabs">
       <button class="chip" data-tab="req" aria-pressed="true">📥 الطلبات <span id="rc"></span></button>
       <button class="chip" data-tab="news" aria-pressed="false">📰 الأخبار</button>
@@ -97,8 +107,8 @@
   </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script src="data.js?v=9"></script>
-<script type="module" src="js/admin.js?v=9"></script>
+<script src="data.js?v=10"></script>
+<script type="module" src="js/admin.js?v=10"></script>
 <script>
 /* يظهر رسالة بس لو الصفحة وقعت فعلاً (خطأ في تحميل ملف أو خطأ في التشغيل)،
    أو لو عدّت 25 ثانية ومفيش أي قسم ظاهر. مش مجرد تحميل بطيء. */
