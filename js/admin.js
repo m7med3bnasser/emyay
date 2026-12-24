@@ -1,6 +1,7 @@
 // لوحة الأدمن — admin panel (requests, news, services, seeding).
 import * as DB from "./firebase.js";
 import { CATS } from "./cats.js";
+import { enableAdmin } from "./notify.js";
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -50,7 +51,7 @@ async function start() {
     let ok = false;
     try { ok = (await getDoc(doc(f.db, "admins", user.uid))).exists() } catch (e) { console.error(e) }
     if (!ok) { $("uid").textContent = user.uid; return show("noadmin") }
-    show("panel"); listen(); syncGoogleLink();
+    show("panel"); listen(); syncGoogleLink(); registerAdminDevice();
   });
   return f;
 }
@@ -144,9 +145,25 @@ function listen() {
   }, e => console.error(e)));
 }
 
+// عدّاد الطلبات المستنية: في الهيدر وفي عنوان التاب.
+function updateBadge() {
+  const n = (reqs ? reqs.length : 0) + (newsReqs ? newsReqs.length : 0);
+  const b = $("pbadge");
+  if (b) { b.textContent = n > 99 ? "99+" : String(n); b.hidden = n === 0; }
+  document.title = (n > 0 ? "(" + n + ") " : "") + "لوحة الأدمن — خدمات امياي";
+}
+
+// بنسجّل جهاز الأدمن مرة واحدة بعد الدخول (لو الإشعارات مفعّلة أصلًا).
+let adminDeviceDone = false;
+async function registerAdminDevice() {
+  if (adminDeviceDone) return;
+  adminDeviceDone = true;
+  try { await enableAdmin() } catch (e) { console.error("admin device", e) }
+}
+
 // ---------- Requests ----------
 function renderReqs() {
-  $("rc").textContent = reqs.length ? "(" + reqs.length + ")" : "";
+  $("rc").textContent = reqs.length ? "(" + reqs.length + ")" : ""; updateBadge();
   $("reqs").innerHTML = reqs.map(r => '<div class="adm"><h3>' + esc(r.n) + '</h3>' +
     '<p><span class="tag">' + esc(r.c) + '</span> 📞 ' + esc(r.p) + '</p><p>📍 ' + esc(r.a) + '</p>' + (r.d ? '<p>' + esc(r.d) + '</p>' : '') +
     '<p class="muted">' + fmt(r.at) + '</p>' +
@@ -169,7 +186,7 @@ async function reject(id) {
 // ---------- Suggested news (user submissions) ----------
 function renderNreqs() {
   const lbl = { urgent: "عاجل", death: "وفيات", news: "خبر" };
-  $("nrc").textContent = newsReqs.length ? "(" + newsReqs.length + ")" : "";
+  $("nrc").textContent = newsReqs.length ? "(" + newsReqs.length + ")" : ""; updateBadge();
   $("nreqs").innerHTML = newsReqs.map(n => '<div class="adm"><h3>' + esc(n.t) + '</h3>' +
     '<p><span class="tag t-' + esc(n.type) + '">' + (lbl[n.type] || "خبر") + '</span></p>' +
     (n.b ? '<p>' + esc(n.b) + '</p>' : '') +
