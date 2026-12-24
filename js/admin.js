@@ -12,13 +12,15 @@ const norm = s => String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").r
 
 document.querySelectorAll("select.cats").forEach(s => s.innerHTML = CATS.map(c => "<option>"+c[0]+"</option>").join(""));
 
+// حالة الصفحة: تتعرّف قبل أي استدعاء، عشان مفيش قراءة لمتغير لسه ما اتعملش.
+let f = null, unsub = [], services = [], news = [], reqs = [], newsReqs = [];
+let ready = null;
+
 if (!DB.configured) {
   $("msg").innerHTML = '<div class="alert">Firebase مش متوصل لسه. املا الإعدادات في <code>js/config.js</code> (شوف README).</div>';
 } else {
-  start();
+  ready = start();
 }
-
-let f, unsub = [], services = [], news = [], reqs = [], newsReqs = [];
 
 async function start() {
   try {
@@ -26,7 +28,8 @@ async function start() {
   } catch (e) {
     console.error(e);
     $("msg").innerHTML = '<div class="alert">مش قادر أحمّل Firebase: ' + esc((e && e.message) || e) + '</div>';
-    return show("login");
+    show("login");
+    return null;
   }
   const { onAuthStateChanged } = f.au;
   onAuthStateChanged(f.auth, async user => {
@@ -38,10 +41,20 @@ async function start() {
     if (!ok) { $("uid").textContent = user.uid; return show("noadmin") }
     show("panel"); listen();
   });
+  return f;
+}
+
+// أي معالج بيتنادى ممكن يشتغل قبل ما Firebase يخلص تحميل: نستناه الأول.
+async function waitReady() {
+  if (f) return f;
+  if (ready) { try { await ready } catch (e) { console.error(e) } }
+  return f;
 }
 
 $("lf").addEventListener("submit", async e => {
   e.preventDefault(); const d = new FormData(e.target);
+  await waitReady();
+  if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   try { await f.au.signInWithEmailAndPassword(f.auth, d.get("email"), d.get("pw")) }
   catch (err) {
     console.error(err);
@@ -122,6 +135,7 @@ function renderNews() {
     '<time>' + fmt(n.at) + '</time><h3>' + esc(n.t) + '</h3><p>' + esc(n.b) + '</p></article>').join("") || '<div class="empty">مفيش أخبار.</div>';
 }
 $("nf").addEventListener("submit", async e => {
+  await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
   const { addDoc, collection, serverTimestamp } = f.fs;
   try { await addDoc(collection(f.db, "news"), { t: d.t.trim(), b: (d.b || "").trim(), type: d.type, at: serverTimestamp() }); e.target.reset(); toast("اتنشر الخبر ✅") }
@@ -145,6 +159,7 @@ function openEdit(s) {
   ["h24", "v", "away"].forEach(k => fm[k].checked = !!(s && s[k])); fm.scrollIntoView({ behavior: "smooth" });
 }
 $("sf").addEventListener("submit", async e => {
+  await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
   e.preventDefault(); const fm = e.target;
   const { doc, setDoc, addDoc, collection, deleteField } = f.fs;
   const data = { n: fm.n.value.trim(), c: fm.c.value, sp: fm.sp.value.trim(), p: fm.p.value.replace(/\s/g, ""), d: fm.d.value.trim() };
@@ -177,6 +192,7 @@ function backup() {
 
 // ---------- Clicks ----------
 document.addEventListener("click", async e => {
+  await waitReady();
   const t = e.target.closest("[data-tab]");
   if (t) { document.querySelectorAll("[data-tab]").forEach(b => { b.setAttribute("aria-pressed", b === t); $("t-" + b.dataset.tab).hidden = b !== t }); return }
   const b = e.target.closest("[data-act]"); if (!b) return;
