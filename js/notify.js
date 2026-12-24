@@ -46,6 +46,19 @@ export async function enable() {
   return token;
 }
 
+// تسجيل جهاز الأدمن عشان يوصله إشعار بأي خبر مقترح جديد.
+export async function enableAdmin() {
+  const st = status();
+  if (st === "unsupported" || st === "denied") return null;
+  if (Notification.permission !== "granted") return null;
+  const token = await enable();
+  const f = await DB.init();
+  if (!f) return token;
+  const { doc, setDoc, serverTimestamp } = f.fs;
+  await setDoc(doc(f.db, "adminDevices", token), { t: token, at: serverTimestamp() });
+  return token;
+}
+
 // ربط الزرار لو موجود في الصفحة
 const btn = document.getElementById("nbtn");
 const note = document.getElementById("nmsg");
