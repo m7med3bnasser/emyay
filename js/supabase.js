@@ -52,7 +52,7 @@ const nowIso = () => new Date().toISOString();
 const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "s" + Date.now() + Math.random().toString(36).slice(2, 8);
 
 // ---------- قراءة عامة ----------
-export const listServices = () => req("services?select=id,n,c,sp,p,d,h24,away,v,ord&order=ord.asc");
+export const listServices = () => req("services?select=id,n,o,c,sp,p,d,h24,away,v,ord&order=ord.asc");
 export const listNews = (n) => req("news?select=id,t,b,type,at&order=at.desc&limit=" + (n || 60));
 
 // ---------- كتابة عامة ----------
@@ -97,7 +97,7 @@ export const watchServices = (cb, onErr, every) => poll(listServices, cb, onErr,
 export const watchNews = (cb, onErr, every) => poll(listNews, cb, onErr, every || 60000);
 
 // ---------- لوحة الأدمن ----------
-export const adminServices = () => req("services?select=id,n,c,sp,p,d,h24,away,v,ord&order=ord.asc", AUTH);
+export const adminServices = () => req("services?select=id,n,o,c,sp,p,d,h24,away,v,ord&order=ord.asc", AUTH);
 export const adminNews = () => req("news?select=id,t,b,type,at&order=at.desc&limit=60", AUTH);
 export const adminRequests = () => req("requests?select=id,n,o,c,p,a,d,status,at&status=eq.pending&order=at.desc", AUTH);
 export const adminNewsRequests = () => req("news_requests?select=id,t,b,type,status,at&status=eq.pending&order=at.desc", AUTH);
@@ -110,7 +110,7 @@ export async function isAdmin(uid) {
 export async function approveRequest(r) {
   const id = newId();
   const row = {
-    id, n: r.n, c: r.c || "", sp: "", p: r.p || "",
+    id, n: r.n, o: String(r.o || "").trim(), c: r.c || "", sp: "", p: r.p || "",
     d: [r.a, r.d].filter(Boolean).join("، "),
     h24: false, away: false, v: true, ord: Date.now(), from_request: r.id
   };

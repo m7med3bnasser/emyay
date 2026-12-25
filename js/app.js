@@ -48,6 +48,7 @@ function svc(s){const f=favs.includes(s.id),m=/^01[0125]\d{8}$/.test(s.p||"");
   a+='<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.n+" امياي")+'">📍 الموقع</a>';
   return '<div class="card"><div class="row"><h3>'+esc(s.n)+'</h3><button class="heart" data-f="'+esc(s.id)+'" aria-label="مفضلة">'+(f?"❤️":"🤍")+'</button></div>'+
   '<div><span class="tag">'+esc(s.c)+'</span>'+(s.sp&&s.sp.trim()!==(s.c||'').trim()?'<span class="tag">'+esc(s.sp)+'</span>':'')+(s.v?'<span class="tag ok">✔ موثّق</span>':'')+(s.h24?'<span class="tag">🕐 24 ساعة</span>':'')+'</div>'+
+  (s.o?'<p class="own" style="margin:2px 0 6px;font-size:.82rem">صاحب النشاط: '+esc(s.o)+'</p>':'')+
   (s.d?'<p>'+esc(s.d)+'</p>':'')+'<div class="acts">'+a+'</div></div>'}
 function nw(n){const lbl={urgent:"عاجل",death:"وفيات",news:"خبر"}[n.type]||"خبر";
   return '<article class="news"><span class="tag t-'+esc(n.type)+'">'+lbl+'</span><time>'+esc(ADMIN)+' · '+ago(n.at)+'</time><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p></article>'}
