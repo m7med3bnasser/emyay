@@ -61,6 +61,8 @@ function rxRow(n){
 }
 function nw(n){const lbl={urgent:"عاجل",death:"وفيات",news:"خبر"}[n.type]||"خبر";
   return '<article class="news"><span class="tag t-'+esc(n.type)+'">'+lbl+'</span><time>'+esc(ADMIN)+' · '+ago(n.at)+'</time><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p>'+rxRow(n)+'</article>'}
+const rxQ={};
+function rxSync(id,fn){const p=(rxQ[id]||Promise.resolve()).then(fn,fn);rxQ[id]=p.catch(()=>{});return p}
 let lastRx=0;
 async function loadReactions(){
   if(!DB.configured)return;
@@ -82,8 +84,10 @@ document.addEventListener("click",async e=>{
   if(cur===kind){c[kind]=Math.max(0,(c[kind]||0)-1);delete MY[id]}
   else{if(cur)c[cur]=Math.max(0,(c[cur]||0)-1);c[kind]=(c[kind]||0)+1;MY[id]=kind}
   rerender();
-  try{if(cur)await DB.clearReaction(id,DEV);if(cur!==kind)await DB.setReaction(id,kind,DEV)}
-  catch(err){console.warn("reaction",err)}
+  // الطلبات بتتنفذ بالترتيب لكل خبر، عشان الضغط السريع ما يخلّيش نتيجة قديمة تغلب الجديدة.
+  const want=MY[id]||"";
+  rxSync(id,async()=>{await DB.clearReaction(id,DEV);if(want)await DB.setReaction(id,want,DEV)})
+    .catch(err=>console.warn("reaction",err));
 });
 const byNew = (a,b) => ms(b.at) - ms(a.at);
 
