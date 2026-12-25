@@ -1,6 +1,7 @@
 // خدمات امياي — public app.
 // Data source: Firestore when js/config.js is filled in, otherwise the bundled data.js.
 import * as DB from "./supabase.js";
+import * as FB from "./firebase.js";
 import { CATS } from "./cats.js";
 
 const DATA_MISSING = typeof window.SERVICES === "undefined";
@@ -168,9 +169,34 @@ $("nf2").addEventListener("submit",async e=>{
   finally{btn.disabled=false}
 });
 
+// ---------- شارة الأدمن ----------
+// بتظهر بس لو الجهاز داخل بحساب أدمن: عدد الطلبات والأخبار المقترحة المستنية موافقة.
+let badgeBusy = false;
+async function refreshAdminBadge(){
+  const a=$("abtn"), b=$("abadge");
+  if(!a||!b||!DB.configured||badgeBusy)return;
+  badgeBusy=true;
+  try{
+    const f=await FB.init();
+    const u=f&&f.auth?f.auth.currentUser:null;
+    if(!u){a.hidden=true;return}
+    const ok=await DB.isAdmin(u.uid);
+    if(!ok){a.hidden=true;return}
+    a.hidden=false;
+    const res=await Promise.all([DB.adminRequests(),DB.adminNewsRequests()]);
+    const n=(res[0]?res[0].length:0)+(res[1]?res[1].length:0);
+    b.textContent=n>99?"99+":String(n);
+    b.hidden=n===0;
+  }catch(e){console.warn("admin badge",e)}
+  finally{badgeBusy=false}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAdminBadge()});
+window.addEventListener("focus",refreshAdminBadge);
+setInterval(()=>{if(!document.hidden)refreshAdminBadge()},45000);
+
 function setSync(t){const el=$("sync");if(el)el.textContent=t}
 
-index();renderHome();route();
+index();renderHome();route();refreshAdminBadge();
 
 if(DB.configured){
   // التحديث الحيّ بيشتغل بس والتطبيق ظاهر على الشاشة، وبيقف أول ما المستخدم يخرج أو التاب يتخفي.
