@@ -103,3 +103,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .rx b{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .rx[aria-pressed=true]{background:var(--chip);border-color:var(--br);color:var(--br)}
 .rx:active{transform:scale(.96)}
+
+/* شارة الأدمن: عدد اللي مستني موافقة */
+#abtn{position:relative;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.abadge{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
