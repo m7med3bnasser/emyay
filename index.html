@@ -18,11 +18,11 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=25">
+<link rel="stylesheet" href="css/style.css?v=26">
 <script defer src="js/theme.js?v=21"></script>
 </head>
 <body>
-<header><div class="htxt"><h1>خدمات امياي</h1><p class="sub">كل خدمات القرية في مكان واحد</p><span class="sync" id="sync"></span></div><button id="tbtn" class="tbtn" type="button" aria-label="الوضع الليلي" aria-pressed="false">🌙</button></header>
+<header><div class="htxt"><h1>خدمات امياي</h1><p class="sub">كل خدمات القرية في مكان واحد</p><span class="sync" id="sync"></span></div><a id="abtn" class="tbtn" href="admin.html" aria-label="لوحة الأدمن" title="لوحة الأدمن" hidden>🔐<span id="abadge" class="abadge" hidden></span></a><button id="tbtn" class="tbtn" type="button" aria-label="الوضع الليلي" aria-pressed="false">🌙</button></header>
 <main>
 <section id="v-home">
   <label class="search"><span aria-hidden="true">🔎</span><input id="hq" type="search" placeholder="محتاج إيه؟ دكتور، صيدلية، سبّاك…" aria-label="بحث"></label>
@@ -94,7 +94,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
-<script type="module" src="js/app.js?v=27"></script>
+<script type="module" src="js/app.js?v=28"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
