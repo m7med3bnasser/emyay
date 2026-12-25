@@ -96,3 +96,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .tbtn{flex:none;width:38px;height:38px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:inherit;font-size:1.05rem;line-height:1;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tbtn:active{transform:scale(.94)}
 :root[data-theme=dark] nav::after{border-color:rgba(255,255,255,.30)}
+
+/* تفاعلات الأخبار */
+.rxs{display:flex;gap:8px;margin-top:10px}
+.rx{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:15px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rx b{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.rx[aria-pressed=true]{background:var(--chip);border-color:var(--br);color:var(--br)}
+.rx:active{transform:scale(.96)}
