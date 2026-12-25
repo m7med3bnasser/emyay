@@ -164,3 +164,22 @@ export async function seedServices(list) {
   }
   return rows.length;
 }
+
+// ---------- تفاعلات الأخبار (👍 / ❤️) ----------
+// القراءة عامة، والكتابة بالمفتاح العام: كل جهاز له معرّف عشوائي محفوظ في المتصفح.
+export const listReactions = () => req("news_reactions?select=news_id,kind,device");
+export const setReaction = (newsId, kind, device) =>
+  req("news_reactions", { method: "POST", prefer: "return=minimal", body: [{ news_id: String(newsId), device: String(device), kind: String(kind) }] });
+export const clearReaction = (newsId, device) =>
+  req("news_reactions?news_id=eq." + enc(newsId) + "&device=eq." + enc(device), { method: "DELETE" });
+
+// ---------- إشعار فوري بعد موافقة الأدمن ----------
+// بينادي دالة Supabase اللي بتشغّل وركر الإشعارات على طول بدل ما نستنى الـ٥ دقايق.
+// لو الدالة مش منشورة أو مفيش توكن، بترجع false وبنكمل عادي (الوركر هيلقطها في ميعاده).
+export async function triggerPushNow() {
+  try {
+    const h = await headers(true);
+    const res = await fetch(supabaseConfig.url.replace(/\/+$/, "") + "/functions/v1/push-now", { method: "POST", headers: h });
+    return res.ok;
+  } catch (e) { return false }
+}

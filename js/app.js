@@ -50,8 +50,41 @@ function svc(s){const f=favs.includes(s.id),m=/^01[0125]\d{8}$/.test(s.p||"");
   '<div><span class="tag">'+esc(s.c)+'</span>'+(s.sp&&s.sp.trim()!==(s.c||'').trim()?'<span class="tag">'+esc(s.sp)+'</span>':'')+(s.v?'<span class="tag ok">✔ موثّق</span>':'')+(s.h24?'<span class="tag">🕐 24 ساعة</span>':'')+'</div>'+
   (s.o?'<p class="own" style="margin:2px 0 6px;font-size:.82rem">صاحب النشاط: '+esc(s.o)+'</p>':'')+
   (s.d?'<p>'+esc(s.d)+'</p>':'')+'<div class="acts">'+a+'</div></div>'}
+const DEV=(()=>{try{let d=localStorage.getItem("emyay-device");if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("emyay-device",d)}return d}catch(e){return "d"+Date.now().toString(36)}})();
+let RX={},MY={};   // RX: news_id -> {like,heart} عدد، MY: news_id -> التفاعل بتاعي
+function rxRow(n){
+  const c=RX[n.id]||{like:0,heart:0}, mine=MY[n.id];
+  return '<div class="rxs">'+
+    '<button class="rx" data-rx="like" data-id="'+esc(n.id)+'" aria-pressed="'+(mine==="like")+'" aria-label="أعجبني">👍 <b>'+(c.like||0)+'</b></button>'+
+    '<button class="rx" data-rx="heart" data-id="'+esc(n.id)+'" aria-pressed="'+(mine==="heart")+'" aria-label="قلب">❤️ <b>'+(c.heart||0)+'</b></button>'+
+  '</div>';
+}
 function nw(n){const lbl={urgent:"عاجل",death:"وفيات",news:"خبر"}[n.type]||"خبر";
-  return '<article class="news"><span class="tag t-'+esc(n.type)+'">'+lbl+'</span><time>'+esc(ADMIN)+' · '+ago(n.at)+'</time><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p></article>'}
+  return '<article class="news"><span class="tag t-'+esc(n.type)+'">'+lbl+'</span><time>'+esc(ADMIN)+' · '+ago(n.at)+'</time><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p>'+rxRow(n)+'</article>'}
+let lastRx=0;
+async function loadReactions(){
+  if(!DB.configured)return;
+  if(Date.now()-lastRx<15000)return;
+  lastRx=Date.now();
+  try{
+    const rows=await DB.listReactions();
+    const rx={},my={};
+    (rows||[]).forEach(r=>{const o=rx[r.news_id]||(rx[r.news_id]={like:0,heart:0});o[r.kind]=(o[r.kind]||0)+1;if(r.device===DEV)my[r.news_id]=r.kind});
+    RX=rx;MY=my;rerender();
+  }catch(e){}
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("[data-rx]");
+  if(!b||!DB.configured)return;
+  e.preventDefault();
+  const id=b.dataset.id,kind=b.dataset.rx,cur=MY[id];
+  const c=RX[id]||(RX[id]={like:0,heart:0});
+  if(cur===kind){c[kind]=Math.max(0,(c[kind]||0)-1);delete MY[id]}
+  else{if(cur)c[cur]=Math.max(0,(c[cur]||0)-1);c[kind]=(c[kind]||0)+1;MY[id]=kind}
+  rerender();
+  try{if(cur)await DB.clearReaction(id,DEV);if(cur!==kind)await DB.setReaction(id,kind,DEV)}
+  catch(err){console.warn("reaction",err)}
+});
 const byNew = (a,b) => ms(b.at) - ms(a.at);
 
 function renderHome(){
@@ -146,7 +179,7 @@ if(DB.configured){
       if(list.length){SERVICES=list;index();rerender()}
       setSync(navigator.onLine?"🟢 محدّث":"📴 بدون إنترنت — آخر نسخة محفوظة");
     },err=>{console.error(err);setSync("⚠️ تعذّر الاتصال — بيانات محفوظة")});
-    unsubN = DB.watchNews(list=>{NEWS=list;rerender()},err=>console.error(err));
+    unsubN = DB.watchNews(list=>{NEWS=list;rerender();loadReactions()},err=>console.error(err));
   };
   const stopLive = () => {
     try { if(unsubS) unsubS(); if(unsubN) unsubN(); } catch(e) {}

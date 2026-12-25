@@ -201,10 +201,34 @@ function renderNreqs() {
 }
 async function approveNews(id) {
   const r = newsReqs.find(x => x.id === id); if (!r) return;
-  await SB.approveNewsRequest(r); toast("اتنشر الخبر ✅");
+  await SB.approveNewsRequest(r);
+  const ok = await pushNews(r.t, r.b, r.id);
+  toast(ok ? "اتنشر الخبر ✅ والإشعار اتبعت" : "اتنشر الخبر ✅ بس الإشعار ما اتسجلش");
 }
 async function rejectNews(id) {
   await SB.rejectNewsRequest(id); toast("اترفض");
+}
+
+// ---------- إشعار فوري ----------
+// بيحط الخبر في طابور pushQueue زي الأول، وبعدين بينادي دالة Supabase اللي بتشغّل
+// الوركر على طول — يعني الإشعار بيمشي في نفس لحظة الموافقة مش بعد ٥ دقايق.
+async function pushNews(title, body, newsId) {
+  if (!f) return false;
+  const { addDoc, collection, serverTimestamp } = f.fs;
+  let queued = false;
+  try {
+    await addDoc(collection(f.db, "pushQueue"), {
+      title: String(title || "").trim().slice(0, 120),
+      body: String(body || "").trim().slice(0, 300),
+      newsId: newsId || "",
+      tag: "news-" + (newsId || Date.now()),
+      status: "pending",
+      at: serverTimestamp()
+    });
+    queued = true;
+  } catch (qe) { console.error(qe); }
+  if (queued) await SB.triggerPushNow();
+  return queued;
 }
 
 // ---------- News ----------
@@ -224,20 +248,8 @@ $("nf").addEventListener("submit", async e => {
     const ref = await SB.addNews({ t: d.t.trim(), b: (d.b || "").trim(), type: d.type });
     // الإشعارات يدوية بس: بتتبعت لو علّم «بلّغ الناس»، وإلا مفيش أي إرسال.
     if (notify) {
-      try {
-        await addDoc(collection(f.db, "pushQueue"), {
-          title: d.t.trim().slice(0, 120),
-          body: (d.b || "").trim().slice(0, 300),
-          newsId: ref.id,
-          tag: "news-" + ref.id,
-          status: "pending",
-          at: serverTimestamp()
-        });
-        toast("اتنشر ✅ وهيتبعت إشعار للقرية");
-      } catch (qe) {
-        console.error(qe);
-        toast("اتنشر ✅ بس الإشعار ما اتسجلش");
-      }
+      const ok = await pushNews(d.t, d.b, ref.id);
+      toast(ok ? "اتنشر ✅ والإشعار اتبعت للقرية" : "اتنشر ✅ بس الإشعار ما اتسجلش");
     } else {
       toast("اتنشر الخبر ✅");
     }
