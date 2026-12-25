@@ -44,6 +44,8 @@ h2 a{font-size:.85rem;color:var(--br);text-decoration:none;font-weight:600}
 form{background:var(--sf);border-radius:16px;padding:16px;display:grid;gap:12px}
 label{font-weight:600;font-size:.9rem;display:grid;gap:4px}
 form input,form select,form textarea{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px}
+/* iOS Safari بيعمل زووم لوحده لأي حقل خطه أصغر من 16px — نخلي كل الحقول 16px عشان ما يحصلش زووم */
+input,select,textarea{font-size:16px}
 .hp{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;clip-path:inset(50%);border:0;padding:0;margin:0}
 .go{background:var(--br);color:var(--bi);border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
