@@ -1,0 +1,25 @@
+# بياخد نسخة احتياطية يومية من بيانات التطبيق (الأنشطة، الأخبار، التفاعلات)
+# ويحفظها كـ artifact لمدة ٣٠ يوم. مفيش أي سر مطلوب: الجداول دي مقروءة للعامة.
+# الورك فلو ده مش بيلمس التطبيق ولا ورك فلو الإشعارات.
+name: Nightly data backup
+on:
+  schedule: [{ cron: "10 1 * * *" }] # ٠٣:١٠ بتوقيت القاهرة
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: backup, cancel-in-progress: false }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Snapshot public tables
+        run: node scripts/backup.mjs
+      - name: Show sizes
+        run: ls -lh backup/ && du -sh backup/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emyay-backup-${{ github.run_id }}
+          path: backup/
+          retention-days: 30
