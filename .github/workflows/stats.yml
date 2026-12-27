@@ -1,0 +1,55 @@
+# ورك فلو مؤقت: بيطبع إحصائيات الوصول (أجهزة الإشعارات + طابور الإشعارات).
+name: Reach stats
+on:
+  workflow_dispatch:
+permissions: { contents: read, id-token: write }
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
+          service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
+          token_format: access_token
+      - name: Stats
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          cat > /tmp/stats.mjs <<'EOF'
+          const P = "news-13f29";
+          const T = process.env.ACCESS_TOKEN;
+          const FS = "https://firestore.googleapis.com/v1/projects/" + P + "/databases/(default)/documents";
+          async function all(path, pageSize) {
+            const out = []; let tok = "";
+            do {
+              const u = FS + "/" + path + "?pageSize=" + (pageSize || 300) + (tok ? "&pageToken=" + encodeURIComponent(tok) : "");
+              const r = await fetch(u, { headers: { Authorization: "Bearer " + T } });
+              if (!r.ok) throw new Error(path + " " + r.status + " " + (await r.text()).slice(0, 200));
+              const j = await r.json();
+              out.push(...(j.documents || []));
+              tok = j.nextPageToken || "";
+            } while (tok);
+            return out;
+          }
+          const val = (d, k) => { const f = d.fields && d.fields[k]; if (!f) return ""; return f.stringValue ?? f.integerValue ?? f.timestampValue ?? ""; };
+          const q = await all("pushQueue");
+          console.log("QUEUE_TOTAL " + q.length);
+          for (const d of q.sort((a, b) => String(val(a, "at")).localeCompare(String(val(b, "at"))))) {
+            console.log("Q | " + d.name.split("/").pop() + " | " + val(d, "at") + " | " + val(d, "status") + " | " + String(val(d, "title")).slice(0, 28));
+          }
+          const devs = await all("devices");
+          console.log("DEVICES_TOTAL " + devs.length);
+          const byPlat = {}, byDay = {};
+          for (const d of devs) {
+            const p = val(d, "p") || "?";
+            byPlat[p] = (byPlat[p] || 0) + 1;
+            const day = String(val(d, "at")).slice(0, 10);
+            byDay[day] = (byDay[day] || 0) + 1;
+          }
+          console.log("PLATFORMS " + JSON.stringify(byPlat));
+          console.log("BYDAY " + JSON.stringify(Object.fromEntries(Object.entries(byDay).sort())));
+          EOF
+          node /tmp/stats.mjs
