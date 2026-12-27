@@ -1,4 +1,4 @@
-# ورك فلو مؤقت: بيقرا قائمة مستخدمي Firebase Auth عشان نعرف uid.
+# ورك فلو مؤقت: بيكتب مستند الأدمن في Firestore.
 name: Auth users check
 on:
   workflow_dispatch:
@@ -14,13 +14,14 @@ jobs:
           workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
           service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
           token_format: access_token
-      - name: List auth users
+      - name: Write admin doc
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: |
-          echo "--- batchGet ---"
-          curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://identitytoolkit.googleapis.com/v1/projects/news-13f29/accounts:batchGet?maxResults=50" | head -c 4000
+          DOC="https://firestore.googleapis.com/v1/projects/news-13f29/databases/(default)/documents/admins/9mpJK5NaCxN4KupNr0gw9mEZwpx2"
+          echo "--- upsert ---"
+          curl -s -X PATCH -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" -d '{"fields":{"name":{"stringValue":"الأستاذ سامي الشبراوي"},"added_at":{"timestampValue":"2026-12-27T17:12:00Z"}}}' "$DOC" | head -c 900
           echo
-          echo "--- query ---"
-          curl -s -X POST -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" -d '{}' "https://identitytoolkit.googleapis.com/v1/projects/news-13f29/accounts:query" | head -c 4000
+          echo "--- read back ---"
+          curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "$DOC" | head -c 900
           echo
