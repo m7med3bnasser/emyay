@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c45">
+<title>ثبّت تطبيق خدمات امياي</title>
+<meta name="description" content="ثبّت تطبيق خدمات امياي على موبايلك في خطوتين.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{--bg:#f2f5f2;--sf:#fff;--ink:#14231f;--mut:#5d6f69;--line:#dbe4df;--br:#0f4c45;--sun:#e8a317;--wa:#1f9d55}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.7;
+  min-height:100vh;padding:0 0 28px;max-width:560px;margin-inline:auto;-webkit-text-size-adjust:100%}
+.top{background:var(--br);color:#fff;padding:16px;border-radius:0 0 22px 22px;display:flex;align-items:center;gap:12px}
+.top img{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px;flex:none}
+.top b{display:block;font-size:1.15rem;font-weight:800;line-height:1.3}
+.top span{display:block;font-size:.85rem;opacity:.85}
+main{padding:20px 18px 0}
+h1{font-size:1.85rem;line-height:1.35;margin:0 0 10px;font-weight:800}
+.lead{font-size:1.15rem;color:var(--mut);margin:0 0 18px}
+.steps{list-style:none;padding:0;margin:0 0 20px;counter-reset:s}
+.steps li{position:relative;background:var(--sf);border:1px solid var(--line);border-radius:16px;
+  padding:16px 16px 16px 16px;margin-bottom:10px;counter-increment:s;font-size:1.12rem;
+  display:flex;gap:14px;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--br);
+  color:#fff;font-weight:800;font-size:1.1rem;display:grid;place-items:center;line-height:1}
+.steps b{font-weight:800;display:block}
+.steps span{display:block;color:var(--mut);font-size:.98rem;font-weight:400;margin-top:2px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:17px 16px;font:inherit;font-size:1.15rem;
+  font-weight:800;text-align:center;text-decoration:none;cursor:pointer;margin-bottom:12px;line-height:1.4}
+.pri{background:var(--br);color:#fff}
+.sec{background:var(--sf);color:var(--br);border:2px solid var(--br)}
+.note{color:var(--mut);font-size:.95rem;margin:2px 0 0;text-align:center}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px;margin:-4px 0 14px}
+.box input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:1rem;
+  background:var(--bg);color:var(--ink);direction:ltr;text-align:left}
+.hint{color:var(--mut);font-size:.9rem;margin:8px 2px 0}
+.big{font-size:1.25rem;font-weight:800;text-align:center;margin:6px 0 18px}
+.ok{background:#e6f4ec;border:1px solid #bfe3cf;border-radius:16px;padding:16px;text-align:center;
+  font-size:1.1rem;font-weight:700;color:#1c6b43;margin-bottom:18px}
+.dots{width:.95em;height:.95em;fill:currentColor;display:inline-block;vertical-align:-.08em;margin:0 .15em}
+.foot{color:var(--mut);font-size:.85rem;text-align:center;margin-top:26px}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="/icon-192.png" alt="">
+  <div><b>خدمات امياي</b><span>كل خدمات القرية في مكان واحد</span></div>
+</div>
+<main>
+
+<!-- ١) جوّه فيسبوك على أندرويد -->
+<section id="s-android-inapp" hidden>
+  <h1>انت جوه فيسبوك</h1>
+  <p class="lead">التطبيق مش بيتثبت من هنا. افتح اللينك في كروم الأول، وبعد كده ثبّته.</p>
+  <ol class="steps">
+    <li><div><b>دوس على التلات نقط <svg class="dots" viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.7"/><circle cx="2" cy="8" r="1.7"/><circle cx="2" cy="14" r="1.7"/></svg> اللي فوق على اليمين</b><span>هتلاقيها في الشريط اللي فوق.</span></div></li>
+    <li><div><b>اختار «فتح في المتصفح»</b><span>ولو ظهرلك كروم، اختاره.</span></div></li>
+  </ol>
+  <a id="intent" class="btn pri" href="#">افتح في كروم</a>
+  <button id="copy1" class="btn sec" type="button">انسخ اللينك</button>
+  <div class="box" id="box1" hidden>
+    <input id="link1" readonly aria-label="لينك التطبيق">
+    <p class="hint">لو مش اتنسخ لوحده: دوس مطوّل على اللينك واختار «نسخ»، وبعدها افتح كروم والصقه.</p>
+  </div>
+  <p class="note">لو الزرار مش فتح حاجة، اعمل الخطوتين اللي فوق بنفسك.</p>
+</section>
+
+<!-- ٢) جوّه فيسبوك على آيفون -->
+<section id="s-ios-inapp" hidden>
+  <h1>انت جوه فيسبوك</h1>
+  <p class="lead">التطبيق مش بيتثبت من هنا. افتح اللينك في سفاري الأول.</p>
+  <ol class="steps">
+    <li><div><b>دوس على أيقونة المشاركة ⤴ اللي فوق</b><span>المربع اللي فيه سهم طالع لفوق.</span></div></li>
+    <li><div><b>اختار «فتح في Safari»</b></div></li>
+  </ol>
+  <button id="copy2" class="btn pri" type="button">انسخ اللينك</button>
+  <div class="box" id="box2" hidden>
+    <input id="link2" readonly aria-label="لينك التطبيق">
+    <p class="hint">لو مش اتنسخ لوحده: دوس مطوّل على اللينك واختار «نسخ»، وبعدها افتح سفاري والصقه.</p>
+  </div>
+</section>
+
+<!-- ٣) متصفح عادي: تثبيت -->
+<section id="s-browser" hidden>
+  <h1>ثبّت التطبيق على موبايلك</h1>
+  <p class="lead">مرة واحدة بس، وبعد كده تفتحه من الشاشة الرئيسية زي أي تطبيق.</p>
+  <button id="ibtn" class="btn pri" type="button" hidden>ثبّت التطبيق</button>
+  <ol class="steps" id="isteps">
+    <li><div><b>دوس على التلات نقط <svg class="dots" viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.7"/><circle cx="2" cy="8" r="1.7"/><circle cx="2" cy="14" r="1.7"/></svg> اللي فوق على اليمين</b></div></li>
+    <li><div><b>اختار «تثبيت التطبيق»</b><span>ولو مش موجودة، اختار «إضافة إلى الشاشة الرئيسية».</span></div></li>
+  </ol>
+  <a class="btn sec" href="/">افتح التطبيق</a>
+</section>
+
+<!-- ٤) آيفون في سفاري -->
+<section id="s-ios" hidden>
+  <h1>ثبّت التطبيق على موبايلك</h1>
+  <p class="lead">مرة واحدة بس، وبعد كده تفتحه من الشاشة الرئيسية زي أي تطبيق.</p>
+  <ol class="steps">
+    <li><div><b>دوس على أيقونة المشاركة ⤴ اللي فوق</b><span>المربع اللي فيه سهم طالع لفوق.</span></div></li>
+    <li><div><b>اختار «إضافة إلى الشاشة الرئيسية»</b></div></li>
+    <li><div><b>دوس «إضافة»</b></div></li>
+  </ol>
+  <a class="btn sec" href="/">افتح التطبيق</a>
+</section>
+
+<!-- ٥) كمبيوتر -->
+<section id="s-desk" hidden>
+  <h1>افتح اللينك على الموبايل</h1>
+  <p class="lead">التطبيق بيتثبت على الموبايل. افتح اللينك ده من موبايلك، أو كمّل هنا على الكمبيوتر.</p>
+  <a class="btn pri" href="/">افتح التطبيق</a>
+</section>
+
+<!-- ٦) متثبت خلاص -->
+<section id="s-done" hidden>
+  <div class="ok">التطبيق متثبت عندك ✓</div>
+  <a class="btn pri" href="/">افتح التطبيق</a>
+</section>
+
+<p class="foot">خدمات امياي</p>
+</main>
+
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var inApp = /FBAN|FBAV|FB_IAB|FB4A|FB_APP|Instagram|Messenger|WhatsApp|musical_ly|BytedanceWebview|TikTok/i.test(ua) ||
+    (isAndroid && /;\s*wv\)/i.test(ua));
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  var mode = standalone ? "done" : inApp ? (isIOS ? "ios_inapp" : "android_inapp") : isIOS ? "ios" : isAndroid ? "android" : "desk";
+
+  function show(id) { var el = document.getElementById(id); if (el) el.hidden = false; }
+  var map = { "done": "s-done", "ios_inapp": "s-ios-inapp", "android_inapp": "s-android-inapp", "ios": "s-ios", "android": "s-browser", "desk": "s-desk" };
+  show(map[mode]);
+
+  // لينك التطبيق اللي بيتنسخ
+  var LINK = location.origin + "/join.html";
+
+  function copy(btn, boxId, inputId) {
+    var box = document.getElementById(boxId), input = document.getElementById(inputId), done = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(LINK).then(function () {}, function () {});
+        done = true;
+      }
+    } catch (e) {}
+    if (!done) {
+      try {
+        input.value = LINK; input.focus(); input.select();
+        document.execCommand("copy");
+        done = true;
+      } catch (e2) {}
+    }
+    if (input && !input.value) input.value = LINK;
+    if (box) box.hidden = false;
+    if (input) { try { input.focus(); input.select(); } catch (e3) {} }
+    if (btn) btn.textContent = "اتنسخ ✓";
+    track("join_copy", { mode: mode });
+  }
+
+  var c1 = document.getElementById("copy1");
+  if (c1) c1.addEventListener("click", function () { copy(c1, "box1", "link1"); });
+  var c2 = document.getElementById("copy2");
+  if (c2) c2.addEventListener("click", function () { copy(c2, "box2", "link2"); });
+
+  // زرار «افتح في كروم» — intent على أندرويد
+  var intent = document.getElementById("intent");
+  if (intent && isAndroid) {
+    var fallback = encodeURIComponent(LINK);
+    intent.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + fallback + ";end";
+    intent.addEventListener("click", function () { track("join_open_in_chrome", { mode: mode }); });
+  } else if (intent) {
+    intent.hidden = true;
+  }
+
+  // تثبيت بضغطة واحدة لما كروم يسمح
+  var deferred = null, ibtn = document.getElementById("ibtn"), isteps = document.getElementById("isteps");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    if (ibtn) ibtn.hidden = false;
+    if (isteps) isteps.hidden = true;
+  });
+  if (ibtn) ibtn.addEventListener("click", function () {
+    track("join_install_click", { mode: mode });
+    if (!deferred) return;
+    var d = deferred; deferred = null;
+    try { d.prompt(); } catch (e) {}
+    if (isteps) isteps.hidden = false;
+    ibtn.hidden = true;
+  });
+  window.addEventListener("appinstalled", function () { track("join_installed", { mode: mode }); });
+
+  // الـ service worker (لازم عشان زرار التثبيت يظهر)
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+    // نرجّع غلاف التطبيق في الكاش، لأن الـ SW بيحفظ أي صفحة اتفتحت مكان index.html
+    navigator.serviceWorker.ready.then(function () {
+      caches.keys().then(function (keys) {
+        var name = keys.filter(function (k) { return k.indexOf("emyay-") === 0; })[0];
+        if (!name) return;
+        caches.open(name).then(function (c) {
+          return fetch("/index.html", { cache: "no-store" }).then(function (r) {
+            if (r && r.ok) return c.put("/index.html", r.clone());
+          });
+        }).catch(function () {});
+      }).catch(function () {});
+    }).catch(function () {});
+  }
+
+  // إحصائيات بسيطة (نفس حساب التطبيق)
+  function track(name, params) {
+    try { if (window.gtag) window.gtag("event", name, params || {}); } catch (e) {}
+  }
+  track("join_open", { mode: mode });
+
+  window.addEventListener("load", function () {
+    var s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=G-XEXV5NQ7FV";
+    s.onload = function () {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag("js", new Date());
+      window.gtag("config", "G-XEXV5NQ7FV", { anonymize_ip: true, send_page_view: true });
+      window.gtag("event", "join_open", { mode: mode });
+    };
+    document.head.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
