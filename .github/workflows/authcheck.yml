@@ -1,0 +1,26 @@
+# ورك فلو مؤقت: بيقرا قائمة مستخدمي Firebase Auth عشان نعرف uid.
+name: Auth users check
+on:
+  workflow_dispatch:
+permissions: { contents: read, id-token: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
+          service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
+          token_format: access_token
+      - name: List auth users
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          echo "--- batchGet ---"
+          curl -s -H "Authorization: Bearer $ACCESS_TOKEN" "https://identitytoolkit.googleapis.com/v1/projects/news-13f29/accounts:batchGet?maxResults=50" | head -c 4000
+          echo
+          echo "--- query ---"
+          curl -s -X POST -H "Authorization: Bearer $ACCESS_TOKEN" -H "Content-Type: application/json" -d '{}' "https://identitytoolkit.googleapis.com/v1/projects/news-13f29/accounts:query" | head -c 4000
+          echo
