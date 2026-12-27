@@ -43,7 +43,7 @@ h1{font-size:1.85rem;line-height:1.35;margin:0 0 10px;font-weight:800}
 .big{font-size:1.25rem;font-weight:800;text-align:center;margin:6px 0 18px}
 .ok{background:#e6f4ec;border:1px solid #bfe3cf;border-radius:16px;padding:16px;text-align:center;
   font-size:1.1rem;font-weight:700;color:#1c6b43;margin-bottom:18px}
-.dots{width:.95em;height:.95em;fill:currentColor;display:inline-block;vertical-align:-.08em;margin:0 .15em}
+.dots{width:.85em;height:1.25em;fill:currentColor;display:inline-block;vertical-align:-.28em;margin:0 .1em}
 .foot{color:var(--mut);font-size:.85rem;text-align:center;margin-top:26px}
 [hidden]{display:none !important}
 </style>
@@ -60,7 +60,7 @@ h1{font-size:1.85rem;line-height:1.35;margin:0 0 10px;font-weight:800}
   <h1>انت جوه فيسبوك</h1>
   <p class="lead">التطبيق مش بيتثبت من هنا. افتح اللينك في كروم الأول، وبعد كده ثبّته.</p>
   <ol class="steps">
-    <li><div><b>دوس على التلات نقط <svg class="dots" viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.7"/><circle cx="2" cy="8" r="1.7"/><circle cx="2" cy="14" r="1.7"/></svg> اللي فوق على اليمين</b><span>هتلاقيها في الشريط اللي فوق.</span></div></li>
+    <li><div><b>دوس على التلات نقط اللي فوق على اليمين</b><span>فوق خالص، في الشريط اللي فوق.</span></div></li>
     <li><div><b>اختار «فتح في المتصفح»</b><span>ولو ظهرلك كروم، اختاره.</span></div></li>
   </ol>
   <a id="intent" class="btn pri" href="#">افتح في كروم</a>
@@ -77,8 +77,8 @@ h1{font-size:1.85rem;line-height:1.35;margin:0 0 10px;font-weight:800}
   <h1>انت جوه فيسبوك</h1>
   <p class="lead">التطبيق مش بيتثبت من هنا. افتح اللينك في سفاري الأول.</p>
   <ol class="steps">
-    <li><div><b>دوس على أيقونة المشاركة ⤴ اللي فوق</b><span>المربع اللي فيه سهم طالع لفوق.</span></div></li>
-    <li><div><b>اختار «فتح في Safari»</b></div></li>
+    <li><div><b>دوس على أيقونة المشاركة ⤴</b><span>المربع اللي فيه سهم طالع لفوق، في الشريط اللي فوق أو اللي تحت.</span></div></li>
+    <li><div><b>اختار «فتح في Safari»</b><span>ولو مش موجودة، اختار «فتح في المتصفح».</span></div></li>
   </ol>
   <button id="copy2" class="btn pri" type="button">انسخ اللينك</button>
   <div class="box" id="box2" hidden>
@@ -93,7 +93,7 @@ h1{font-size:1.85rem;line-height:1.35;margin:0 0 10px;font-weight:800}
   <p class="lead">مرة واحدة بس، وبعد كده تفتحه من الشاشة الرئيسية زي أي تطبيق.</p>
   <button id="ibtn" class="btn pri" type="button" hidden>ثبّت التطبيق</button>
   <ol class="steps" id="isteps">
-    <li><div><b>دوس على التلات نقط <svg class="dots" viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.7"/><circle cx="2" cy="8" r="1.7"/><circle cx="2" cy="14" r="1.7"/></svg> اللي فوق على اليمين</b></div></li>
+    <li><div><b>دوس على التلات نقط اللي فوق على اليمين</b></div></li>
     <li><div><b>اختار «تثبيت التطبيق»</b><span>ولو مش موجودة، اختار «إضافة إلى الشاشة الرئيسية».</span></div></li>
   </ol>
   <a class="btn sec" href="/">افتح التطبيق</a>
@@ -176,7 +176,18 @@ h1{font-size:1.85rem;line-height:1.35;margin:0 0 10px;font-weight:800}
   if (intent && isAndroid) {
     var fallback = encodeURIComponent(LINK);
     intent.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + fallback + ";end";
-    intent.addEventListener("click", function () { track("join_open_in_chrome", { mode: mode }); });
+    intent.addEventListener("click", function () {
+      track("join_open_in_chrome", { mode: mode });
+      // لو الزرار ما فتحش كروم، الصفحة هتفضل ظاهرة: نطلّع اللينك لوحده عشان ينسخه
+      setTimeout(function () {
+        try {
+          if (document.hidden || document.visibilityState === "hidden") return;
+          var box = document.getElementById("box1"), input = document.getElementById("link1");
+          if (input) input.value = LINK;
+          if (box) box.hidden = false;
+        } catch (e) {}
+      }, 1800);
+    });
   } else if (intent) {
     intent.hidden = true;
   }
