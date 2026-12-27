@@ -56,6 +56,15 @@ async function start() {
     try { ok = await SB.isAdmin(user.uid) } catch (e) { console.error(e) }
     if (!ok) { $("uid").textContent = user.uid; return show("noadmin") }
     show("panel"); startLive(); syncGoogleLink(); registerAdminDevice();
+    // اسم الأدمن الحالي في الترويسة: من مستند admins/{uid} في Firestore (حقل name).
+    // لو مفيش اسم مسجّل، الترويسة تفضل زي ما هي بالظبط.
+    try {
+      const { doc, getDoc } = f.fs;
+      const snap = await getDoc(doc(f.db, "admins", user.uid));
+      const nm = snap.exists() ? String(snap.data().name || "").trim() : "";
+      const w = $("who");
+      if (w) { if (nm) { w.textContent = nm + " · "; w.hidden = false } else { w.hidden = true } }
+    } catch (e) {}
   });
   return f;
 }
