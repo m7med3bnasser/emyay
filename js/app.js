@@ -9,15 +9,17 @@ let SERVICES = (window.SERVICES || []).map(s => ({ ...s, id: String(s.id), ord: 
 
 const ADMIN = "الأدمن";
 const EMG = [["الإسعاف","123"],["النجدة","122"],["المطافي","180"]];
-const H = 3600e3;
-
-// Demo news, shown only when Firebase is not configured yet.
-let NEWS = DB.configured ? [] : [
-  {id:"1",t:"قطع المياه غدًا من 9 صباحًا لـ 2 ظهرًا",b:"صيانة للمحطة، يرجى تخزين المياه.",type:"urgent",at:Date.now()-2*H},
-  {id:"2",t:"حملة تطعيم في الوحدة الصحية",b:"الحملة مستمرة طول الأسبوع من 10 صباحًا.",type:"news",at:Date.now()-20*H},
-  {id:"3",t:"وفاة (خبر تجريبي)",b:"إنا لله وإنا إليه راجعون. نص تجريبي لشكل خبر الوفاة.",type:"death",at:Date.now()-30*H},
-  {id:"4",t:"افتتاح مخبز جديد",b:"خبز طازج من الفجر على الطريق الرئيسي.",type:"news",at:Date.now()-72*H}
-];
+// الأخبار بتيجي من السيرفر بس. مفيش أي خبر تجريبي مكتوب جوه الكود،
+// عشان مفيش حاجة تظهر للناس مش نازلة من الإدارة فعلاً.
+let NEWS = [];
+// newsState: loading (بنجيب) | ok (وصلت) | offline (مفيش نت) | error (السيرفر مش راضي)
+let newsState = DB.configured ? "loading" : "ok";
+function newsEmpty(){
+  if(newsState==="loading") return '<div class="empty">بنجيب الأخبار…</div>';
+  if(newsState==="offline") return '<div class="empty">مفيش نت دلوقتي.<br>الأخبار هتظهر أول ما الاتصال يرجع.</div>';
+  if(newsState==="error") return '<div class="empty">مش قادرين نجيب الأخبار دلوقتي.<br>جرّب تحديث الصفحة بعد شوية.</div>';
+  return '<div class="empty">مفيش أخبار جديدة دلوقتي.<br>أي خبر جديد تنزله الإدارة هيظهر هنا.</div>';
+}
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -97,7 +99,7 @@ function renderHome(){
   const miss=DATA_MISSING&&!SERVICES.length?'<div class="alert" role="alert">ملف البيانات data.js مش متحمّل. اتأكد إنه مرفوع في نفس مكان index.html وباسم data.js بالظبط.</div>':"";
   $("alert").innerHTML=miss+(u?'<div class="alert" role="alert">⚠️ '+esc(u.t)+'</div>':"");
   $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c[0]+'"><i style="background:'+c[2]+'22">'+c[1]+'</i>'+c[0]+'</button>').join("");
-  $("hnews").innerHTML=NEWS.slice().sort(byNew).slice(0,2).map(nw).join("")||'<div class="empty">مفيش أخبار لسه.</div>';
+  $("hnews").innerHTML=NEWS.slice().sort(byNew).slice(0,2).map(nw).join("")||newsEmpty();
   $("emg").innerHTML=EMG.map(e=>'<a href="tel:'+e[1]+'">'+e[0]+'<b>'+e[1]+'</b></a>').join("");
 }
 function renderExplore(){
@@ -111,7 +113,8 @@ function renderExplore(){
 function renderNews(){
   const ts=[["","الكل"],["urgent","عاجل"],["news","أخبار"],["death","وفيات"]];
   $("nchips").innerHTML=ts.map(t=>'<button class="chip" data-t="'+t[0]+'" aria-pressed="'+(st.nt==t[0])+'">'+t[1]+'</button>').join("");
-  $("nlist").innerHTML=NEWS.filter(n=>!st.nt||n.type==st.nt).sort(byNew).map(nw).join("")||'<div class="empty">مفيش أخبار.</div>';
+  const list=NEWS.filter(n=>!st.nt||n.type==st.nt).sort(byNew);
+  $("nlist").innerHTML=list.map(nw).join("")||(NEWS.length?'<div class="empty">مفيش أخبار في القسم ده دلوقتي.</div>':newsEmpty());
 }
 let view="home";
 function route(){let v=(location.hash||"#home").slice(1);if(!["home","explore","news","add"].includes(v))v="home";view=v;
@@ -209,7 +212,8 @@ if(DB.configured){
       if(list.length){SERVICES=list;index();rerender()}
       setSync(navigator.onLine?"🟢 محدّث":"📴 بدون إنترنت — آخر نسخة محفوظة");
     },err=>{console.error(err);setSync("⚠️ تعذّر الاتصال — بيانات محفوظة")});
-    unsubN = DB.watchNews(list=>{NEWS=list;rerender();loadReactions()},err=>console.error(err));
+    unsubN = DB.watchNews(list=>{NEWS=list;newsState="ok";rerender();loadReactions()},
+      err=>{console.error(err);newsState=navigator.onLine?"error":"offline";rerender()});
   };
   const stopLive = () => {
     try { if(unsubS) unsubS(); if(unsubN) unsubN(); } catch(e) {}
@@ -217,6 +221,8 @@ if(DB.configured){
   };
   document.addEventListener("visibilitychange", () => { document.hidden ? stopLive() : startLive(); });
   window.addEventListener("pagehide", stopLive);
+  window.addEventListener("offline", ()=>{newsState="offline";rerender()});
+  window.addEventListener("online", ()=>{newsState="loading";rerender()});
   startLive();
 }else{
   setSync("وضع تجريبي (بيانات محلية)");
