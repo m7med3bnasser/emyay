@@ -4,14 +4,3 @@ jq: error: Could not open file payload-prices.json: No such file or directory
 + git config user.email 149014437+m7med3bnasser@users.noreply.github.com
 + git rm -q --ignore-unmatch payload-prices.json 'payload-prices (2).json' deploy.log deploy4.log
 + git add -A
-+ git commit -m 'أسعار اليوم من مصادر مصرية + إشعار الذهب'
-[main 02b5c4d] أسعار اليوم من مصادر مصرية + إشعار الذهب
- 2 files changed, 1 insertion(+), 120 deletions(-)
- delete mode 100644 deploy4.log
-+ echo commit=0
-commit=0
-+ git push origin HEAD:main
-To https://github.com/m7med3bnasser/emyay
-   bf5894f..02b5c4d  HEAD -> main
-+ echo push=0
-push=0
