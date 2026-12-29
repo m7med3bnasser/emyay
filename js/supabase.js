@@ -96,6 +96,21 @@ function poll(load, cb, onErr, every) {
 export const watchServices = (cb, onErr, every) => poll(listServices, cb, onErr, every || 120000);
 export const watchNews = (cb, onErr, every) => poll(listNews, cb, onErr, every || 60000);
 
+// ---------- أسعار اليوم ----------
+// القراءة عامة (كل الناس تشوف الأسعار)، والكتابة للأدمن بس (سياسة dp_admin_write).
+export const listPrices = () => req("daily_prices?select=day,usd,gold21,chicken,tomato,potato,updated_at&order=day.desc&limit=1");
+export const adminPrices = (n) => req("daily_prices?select=day,usd,gold21,chicken,tomato,potato,updated_at&order=day.desc&limit=" + (n || 7), AUTH);
+const numOrNull = v => (v === "" || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+export function savePrices(d) {
+  const row = {
+    day: d.day, usd: numOrNull(d.usd), gold21: numOrNull(d.gold21),
+    chicken: numOrNull(d.chicken), tomato: numOrNull(d.tomato), potato: numOrNull(d.potato),
+    updated_at: nowIso()
+  };
+  // upsert على اليوم: لو كتب أسعار نفس اليوم تاني، بتتحدّث مش بتتكرر.
+  return req("daily_prices?on_conflict=day", { method: "POST", auth: true, prefer: "resolution=merge-duplicates,return=representation", body: [row] });
+}
+
 // ---------- لوحة الأدمن ----------
 export const adminServices = () => req("services?select=id,n,o,c,sp,p,d,h24,away,v,ord&order=ord.asc", AUTH);
 export const adminNews = () => req("news?select=id,t,b,type,at&order=at.desc&limit=60", AUTH);

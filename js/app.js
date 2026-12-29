@@ -94,7 +94,105 @@ document.addEventListener("click",async e=>{
 });
 const byNew = (a,b) => ms(b.at) - ms(a.at);
 
+// ---------- كارت «النهاردة» ----------
+// ليه ده في التطبيق: الناس تفتح امياي كل يوم مش بس لما تحتاج صنايعي.
+// مواقيت الصلاة بتتحسب على الجهاز نفسه — مفيش أي خدمة مدفوعة ولا طلب نت،
+// والحساب مكتوب هنا بالكامل عشان أي حد يقدر يراجعه:
+//   الطريقة: الهيئة المصرية العامة للمساحة — الفجر 19.5°، العشاء 17.5°،
+//            والعصر لما ظل الشيء يساوي طوله (مذهب الشافعي).
+//   المكان الافتراضي: القاهرة، خط عرض 30.0444 وخط طول 31.2357.
+//   التوقيت: توقيت القاهرة (Africa/Cairo) — التوقيت الصيفي بيتحسب لوحده من المتصفح.
+const PLACE = { name: "القاهرة", lat: 30.0444, lng: 31.2357 };
+const TZ = "Africa/Cairo";
+const PRAYERS = [["fajr", "الفجر"], ["dhuhr", "الظهر"], ["asr", "العصر"], ["maghrib", "المغرب"], ["isha", "العشاء"]];
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const fixA = (a, b) => { const r = a - b * Math.floor(a / b); return r < 0 ? r + b : r };
+function julian(y, m, d) {
+  if (m <= 2) { y -= 1; m += 12 }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5;
+}
+function sunPos(jd) {
+  const D = jd - 2451545.0;
+  const g = fixA(357.529 + 0.98560028 * D, 360);
+  const q = fixA(280.459 + 0.98564736 * D, 360);
+  const L = fixA(q + 1.915 * Math.sin(rad(g)) + 0.020 * Math.sin(rad(2 * g)), 360);
+  const e = 23.439 - 0.00000036 * D;
+  const RA = fixA(deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L)), Math.cos(rad(L)))) / 15, 24);
+  return { decl: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L)))), eqt: q / 15 - RA };
+}
+// بترجع ساعات اليوم بالساعة العالمية (UTC) لكل صلاة
+function prayerHours(y, m, d) {
+  const lat = PLACE.lat, lng = PLACE.lng;
+  const jd = julian(y, m, d) - lng / (15 * 24);
+  const midDay = t => fixA(12 - sunPos(jd + t).eqt - lng / 15, 24);
+  const angleTime = (angle, t, ccw) => {
+    const decl = sunPos(jd + t).decl;
+    const cosH = (-Math.sin(rad(angle)) - Math.sin(rad(decl)) * Math.sin(rad(lat))) / (Math.cos(rad(decl)) * Math.cos(rad(lat)));
+    const t2 = deg(Math.acos(Math.min(1, Math.max(-1, cosH)))) / 15;
+    return midDay(t) + (ccw ? -t2 : t2);
+  };
+  const decl = sunPos(jd + 13 / 24).decl;
+  const asrAngle = -deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(lat - decl))))));
+  return {
+    fajr: angleTime(19.5, 5 / 24, true),
+    dhuhr: midDay(12 / 24),
+    asr: angleTime(asrAngle, 13 / 24, false),
+    maghrib: angleTime(0.833, 18 / 24, false),
+    isha: angleTime(17.5, 18 / 24, false)
+  };
+}
+function todayPrayers(now) {
+  const base = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const h = prayerHours(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  return PRAYERS.map(([k, n]) => ({ k, n, at: new Date(base + h[k] * 3600e3) }));
+}
+const hhmm = d => { const f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ }); return f.format(d) };
+function left(d, now) {
+  let m = Math.max(0, Math.round((d - now) / 6e4));
+  const h = Math.floor(m / 60); m = m % 60;
+  return (h ? h + " ساعة" + (m ? " و" : "") : "") + (m || !h ? m + " دقيقة" : "");
+}
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const AR_DAYS = ["الأحد", "الاتنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const arDay = d => AR_DAYS[d.getDay()] + " " + d.getDate() + " " + AR_MONTHS[d.getMonth()];
+const dayName = s => { const p = String(s || "").split("-").map(Number); return p.length === 3 ? arDay(new Date(p[0], p[1] - 1, p[2])) : "" };
+
+// أسعار اليوم: بتيجي من Supabase، والأدمن هو اللي بيكتبها. آخر نسخة بتتخزن على الجهاز
+// عشان الكارت يفضل شغال لو النت قطع. مفيش أي أرقام مكتوبة في الكود.
+const PRICE_FIELDS = [["usd", "الدولار", "جنيه"], ["gold21", "الذهب عيار ٢١", "جنيه/جرام"],
+  ["chicken", "فراخ", "جنيه/كيلو"], ["tomato", "طماطم", "جنيه/كيلو"], ["potato", "بطاطس", "جنيه/كيلو"]];
+let PRICES = null, pricesState = DB.configured ? "loading" : "ok";
+try { const c = JSON.parse(localStorage.getItem("emyay-prices") || "null"); if (c && c.day) PRICES = c } catch (e) {}
+function savePricesLocal(p) { try { localStorage.setItem("emyay-prices", JSON.stringify(p)) } catch (e) {} }
+function pricesHTML() {
+  if (!PRICES) {
+    if (pricesState === "loading") return '<div class="tdnote">بنجيب أسعار اليوم…</div>';
+    return '<div class="tdnote">أسعار اليوم لسه ما نزلتش.<br>الأدمن بيكتبها كل يوم الصبح.</div>';
+  }
+  const rows = PRICE_FIELDS.filter(([k]) => PRICES[k] !== null && PRICES[k] !== undefined && PRICES[k] !== "")
+    .map(([k, n, u]) => '<div class="tdp"><span>' + n + '</span><b>' + esc(PRICES[k]) + '</b><i>' + u + '</i></div>').join("");
+  if (!rows) return '<div class="tdnote">أسعار اليوم لسه ما نزلتش.<br>الأدمن بيكتبها كل يوم الصبح.</div>';
+  return '<div class="tdps">' + rows + '</div><div class="tdnote tdwhen">آخر تحديث: ' + esc(dayName(PRICES.day)) + '</div>';
+}
+function renderToday() {
+  const box = $("today"); if (!box) return;
+  const now = new Date();
+  const ps = todayPrayers(now);
+  const next = ps.filter(p => p.at > now)[0];
+  const list = ps.map(p => '<span' + (next && p.k === next.k ? ' class="on"' : '') + '><i>' + p.n + '</i><b>' + hhmm(p.at) + '</b></span>').join("");
+  const head = next
+    ? '<div class="tdnext"><span>الصلاة الجاية</span><b>' + next.n + '</b><em>' + hhmm(next.at) + '</em><i>بعد ' + left(next.at, now) + '</i></div>'
+    : '<div class="tdnext"><span>خلصت صلوات النهاردة</span><b>الفجر</b><em>' + hhmm(ps[0].at) + '</em><i>بعد ' + left(new Date(ps[0].at.getTime() + 864e5), now) + '</i></div>';
+  const n = NEWS.slice().sort(byNew)[0];
+  const news = n ? '<a class="tdnews" href="#news"><span>آخر خبر</span><b>' + esc(n.t) + '</b></a>' : "";
+  box.innerHTML = '<div class="today"><div class="tdhead"><b>النهاردة</b><span>' + arDay(now) + ' · ' + PLACE.name + '</span></div>' +
+    head + '<div class="tdtimes">' + list + '</div>' +
+    '<div class="tdsep"></div>' + pricesHTML() + news + '</div>';
+}
+
 function renderHome(){
+  renderToday();
   const u=NEWS.filter(n=>n.type=="urgent").sort(byNew)[0];
   const miss=DATA_MISSING&&!SERVICES.length?'<div class="alert" role="alert">ملف البيانات data.js مش متحمّل. اتأكد إنه مرفوع في نفس مكان index.html وباسم data.js بالظبط.</div>':"";
   $("alert").innerHTML=miss+(u?'<div class="alert" role="alert">⚠️ '+esc(u.t)+'</div>':"");
@@ -201,6 +299,19 @@ function setSync(t){const el=$("sync");if(el)el.textContent=t}
 
 index();renderHome();route();refreshAdminBadge();
 
+// أسعار اليوم بتتقرأ لوحدها، مش مع الأخبار، عشان أي مشكلة فيها ما توقفش حاجة تانية.
+let pricesAt = 0, pricesBusy = false;
+function loadPrices(){
+  if (pricesBusy || Date.now() - pricesAt < 300000) return;
+  pricesBusy = true; pricesAt = Date.now();
+  DB.listPrices().then(rows => {
+    const p = rows && rows[0];
+    if (p) { PRICES = p; savePricesLocal(p) }
+    pricesState = "ok";
+  }).catch(() => { pricesState = "ok" })
+    .finally(() => { pricesBusy = false; renderToday() });
+}
+
 if(DB.configured){
   // التحديث الحيّ بيشتغل بس والتطبيق ظاهر على الشاشة، وبيقف أول ما المستخدم يخرج أو التاب يتخفي.
   let unsubS = null, unsubN = null;
@@ -224,8 +335,14 @@ if(DB.configured){
   window.addEventListener("offline", ()=>{newsState="offline";rerender()});
   window.addEventListener("online", ()=>{newsState="loading";rerender()});
   startLive();
+  // أسعار اليوم: طلب صغير بعد أول رسم، عشان ما يبطّئش فتح التطبيق.
+  loadPrices();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadPrices() });
 }else{
   setSync("وضع تجريبي (بيانات محلية)");
 }
+
+// كل دقيقة بنحدّث كارت «النهاردة» عشان العدّاد والصلاة الجاية يفضلوا صح.
+setInterval(()=>{if(!document.hidden)renderToday()},60000);
 
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){navigator.serviceWorker.register("sw.js").catch(()=>{})}

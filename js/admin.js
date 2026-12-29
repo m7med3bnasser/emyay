@@ -15,7 +15,7 @@ const norm = s => String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").r
 document.querySelectorAll("select.cats").forEach(s => s.innerHTML = CATS.map(c => "<option>"+c[0]+"</option>").join(""));
 
 // حالة الصفحة: تتعرّف قبل أي استدعاء، عشان مفيش قراءة لمتغير لسه ما اتعملش.
-let f = null, pollTimer = null, services = [], news = [], reqs = [], newsReqs = [];
+let f = null, pollTimer = null, services = [], news = [], reqs = [], newsReqs = [], prices = [];
 let liveOn = false;
 function startLive(){ if (liveOn || document.hidden) return; listen(); liveOn = true; }
 function stopLive(){ if(!liveOn) return; if (pollTimer) { clearInterval(pollTimer); pollTimer = null } liveOn=false; }
@@ -144,12 +144,13 @@ $("lf").addEventListener("submit", async e => {
 // بنقرأ من Supabase كل 20 ثانية وطول ما اللوحة مفتوحة (بيتوقف لما التاب يتخفي).
 async function refresh() {
   try {
-    const [r, n, ns, sv] = await Promise.all([SB.adminRequests(), SB.adminNews(), SB.adminNewsRequests(), SB.adminServices()]);
+    const [r, n, ns, sv, pr] = await Promise.all([SB.adminRequests(), SB.adminNews(), SB.adminNewsRequests(), SB.adminServices(), SB.adminPrices(7)]);
     reqs = (r || []).sort((a, b) => ms(b.at) - ms(a.at));
     news = n || [];
     newsReqs = (ns || []).sort((a, b) => ms(b.at) - ms(a.at));
     services = (sv || []).sort((a, b) => (a.ord || 0) - (b.ord || 0));
-    renderReqs(); renderNreqs(); renderNews(); renderSvcs();
+    prices = pr || [];
+    renderReqs(); renderNreqs(); renderNews(); renderSvcs(); renderPrices();
     const si = $("seedinfo");
     if (si) si.textContent = "في قاعدة البيانات: " + services.length + " نشاط · في data.js: " + (window.SERVICES || []).length;
   } catch (e) {
@@ -296,6 +297,46 @@ $("sf").addEventListener("submit", async e => {
   try {
     await SB.saveService(fm.sid.value || "", data);
     fm.hidden = true; toast("اتحفظ ✅"); await refresh();
+  } catch (err) { console.error(err); toast("مشكلة في الحفظ: " + ((err && err.message) || err)) }
+});
+
+// ---------- أسعار اليوم ----------
+// الأدمن بيكتب الأرقام مرة كل يوم، والكارت في الرئيسية بيقراها على طول.
+// الأرقام بتتخزن في جدول daily_prices في Supabase (سطر لكل يوم).
+const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") };
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const arDay = s => { const p = String(s || "").split("-").map(Number); return p.length === 3 ? p[2] + " " + AR_MONTHS[p[1] - 1] : String(s || "") };
+const PF = [["usd", "الدولار"], ["gold21", "الذهب عيار ٢١"], ["chicken", "فراخ"], ["tomato", "طماطم"], ["potato", "بطاطس"]];
+let pricePrefilled = false;
+function renderPrices() {
+  const info = $("pinfo"), list = $("plist"), fm = $("pf");
+  if (!fm) return;
+  if (!fm.day.value) fm.day.value = todayISO();
+  const p = prices[0];
+  info.textContent = p ? "آخر أسعار محفوظة: " + arDay(p.day) : "مفيش أسعار محفوظة لسه — دي أول مرة.";
+  // بنملا الفورم مرة واحدة بس، عشان ما نمسحش اللي بيكتبه لو الصفحة حدّثت لوحدها.
+  if (!pricePrefilled && p) {
+    pricePrefilled = true;
+    fm.day.value = p.day;
+    PF.forEach(([k]) => { fm[k].value = p[k] === null || p[k] === undefined ? "" : p[k] });
+  }
+  list.innerHTML = prices.map(r => '<div class="adm"><h3>' + arDay(r.day) + '</h3><p>' +
+    PF.filter(([k]) => r[k] !== null && r[k] !== undefined).map(([k, n]) => n + ": <b>" + r[k] + "</b>").join(" · ") +
+    '</p></div>').join("");
+}
+const pf = $("pf");
+if (pf) pf.addEventListener("submit", async e => {
+  e.preventDefault();
+  await waitReady(); if (!f) return toast("مش قادر أوصل لـ Firebase، جرّب تحديث الصفحة");
+  const fm = e.target;
+  const d = { day: fm.day.value };
+  PF.forEach(([k]) => { d[k] = fm[k].value.trim() });
+  if (!d.day) return toast("اختار اليوم الأول");
+  try {
+    await SB.savePrices(d);
+    pricePrefilled = true;
+    toast("اتحفظت أسعار " + arDay(d.day) + " ✅");
+    await refresh();
   } catch (err) { console.error(err); toast("مشكلة في الحفظ: " + ((err && err.message) || err)) }
 });
 
