@@ -34,6 +34,12 @@ self.addEventListener("activate", e => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k !== C).map(k => caches.delete(k)));
     await self.clients.claim();
+    // بعد ما النسخة الجديدة تاخد الصفحة، بنقول للصفحات المفتوحة تعمل reload مرة واحدة
+    // عشان ما تفضلش شغالة بكود قديم.
+    try {
+      const all = await self.clients.matchAll({ includeUncontrolled: true, type: "window" });
+      all.forEach(function (cl) { try { cl.postMessage({ type: "emyay-updated", v: C }); } catch (x) {} });
+    } catch (x) {}
   })());
 });
 
