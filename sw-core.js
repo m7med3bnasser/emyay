@@ -96,8 +96,13 @@ self.addEventListener("fetch", e => {
   if (isCode) {
     e.respondWith((async () => {
       const cache = await caches.open(C);
-      const r = await freshOrCache(req, cache, NET_MS);
-      return r || new Response("", { status: 504, statusText: "offline" });
+      // الكود: النت الاول من غير مهلة تنافس الكاش، عشان اي تحديث يوصل فورا.
+      try {
+        const r = await fetch(req, { cache: "no-store" });
+        if (r && r.ok) { const copy = r.clone(); cache.put(req, copy).catch(() => {}); return r; }
+      } catch (x) {}
+      const hit = await cache.match(req, { ignoreSearch: true });
+      return hit || new Response("", { status: 504, statusText: "offline" });
     })());
     return;
   }
