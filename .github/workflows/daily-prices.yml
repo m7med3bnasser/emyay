@@ -1,0 +1,42 @@
+# أسعار اليوم كل صباح: الدولار من open.er-api.com، والذهب من سوق الذهب المصري.
+# بيكتب النتيجة في prices.json في المستودع، والتطبيق بيقراها من نفس الموقع.
+name: أسعار اليوم
+on:
+  schedule: [{ cron: "30 6 * * *" }] # ٨:٣٠ ص بتوقيت القاهرة
+  workflow_dispatch:
+    inputs:
+      push_to:
+        description: "all = للكل، admin = لجهاز الأدمن بس (تجربة)"
+        default: "all"
+permissions: { contents: write, id-token: write }
+concurrency: { group: prices, cancel-in-progress: false }
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Fetch prices
+        run: node scripts/prices.mjs
+      - name: Commit
+        run: |
+          if git diff --quiet -- prices.json; then echo "مفيش تغيير"; exit 0; fi
+          git config user.name "emyay prices"
+          git config user.email "149014437+m7med3bnasser@users.noreply.github.com"
+          git add prices.json
+          git commit -m "أسعار اليوم $(date -u +%Y-%m-%d)"
+          git push
+      # الإشعار: بيتحط في نفس طابور pushQueue والوركر القديم بيبعته في أقرب ٥ دقايق.
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
+          service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
+          token_format: access_token
+      - name: Queue the push
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          PROJECT_ID: news-13f29
+          PUSH_TO: ${{ inputs.push_to }}
+        run: node scripts/queue-push.mjs
