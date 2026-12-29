@@ -158,22 +158,44 @@ const AR_DAYS = ["الأحد", "الاتنين", "الثلاثاء", "الأرب
 const arDay = d => AR_DAYS[d.getDay()] + " " + d.getDate() + " " + AR_MONTHS[d.getMonth()];
 const dayName = s => { const p = String(s || "").split("-").map(Number); return p.length === 3 ? arDay(new Date(p[0], p[1] - 1, p[2])) : "" };
 
-// أسعار اليوم: بتيجي من Supabase، والأدمن هو اللي بيكتبها. آخر نسخة بتتخزن على الجهاز
-// عشان الكارت يفضل شغال لو النت قطع. مفيش أي أرقام مكتوبة في الكود.
-const PRICE_FIELDS = [["usd", "الدولار", "جنيه"], ["gold21", "الذهب عيار ٢١", "جنيه/جرام"],
-  ["chicken", "فراخ", "جنيه/كيلو"], ["tomato", "طماطم", "جنيه/كيلو"], ["potato", "بطاطس", "جنيه/كيلو"]];
-let PRICES = null, pricesState = DB.configured ? "loading" : "ok";
-try { const c = JSON.parse(localStorage.getItem("emyay-prices") || "null"); if (c && c.day) PRICES = c } catch (e) {}
-function savePricesLocal(p) { try { localStorage.setItem("emyay-prices", JSON.stringify(p)) } catch (e) {} }
+// أسعار اليوم: بتيجي من ملف prices.json في نفس الموقع، اللي بيتحدّث لوحده كل يوم
+// من GitHub Action (scripts/prices.mjs). مفيش أي رقم مكتوب في الكود.
+// آخر نسخة بتتخزن على الجهاز عشان الكارت يفضل شغال لو النت قطع.
+const PRICE_ROWS = [["usd", "الدولار", "جنيه"], ["gold24", "عيار ٢٤", "جنيه/جرام"], ["gold21", "عيار ٢١", "جنيه/جرام"]];
+let PD = null;          // {days:[...]} مرتب من القديم للجديد
+let pricesState = "loading";
+try { const c = JSON.parse(localStorage.getItem("emyay-prices") || "null"); if (c && c.days && c.days.length) PD = c } catch (e) {}
+function savePricesLocal(d) { try { localStorage.setItem("emyay-prices", JSON.stringify(d)) } catch (e) {} }
+const money = v => Number(v).toLocaleString("en-EG", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+function chgHTML(v) {
+  if (v === null || v === undefined || isNaN(Number(v)) || Number(v) === 0) return "";
+  const n = Number(v), up = n > 0;
+  return '<em class="' + (up ? "up" : "down") + '">' + (up ? "▲" : "▼") + " " + money(Math.abs(n)) + "</em>";
+}
 function pricesHTML() {
-  if (!PRICES) {
+  const days = PD && PD.days ? PD.days : [];
+  const t = days[days.length - 1], p = days[days.length - 2];
+  if (!t) {
     if (pricesState === "loading") return '<div class="tdnote">بنجيب أسعار اليوم…</div>';
-    return '<div class="tdnote">أسعار اليوم لسه ما نزلتش.<br>الأدمن بيكتبها كل يوم الصبح.</div>';
+    return '<div class="tdnote">أسعار اليوم لسه ما نزلتش.<br>بتنزل لوحدها كل يوم الصبح.</div>';
   }
-  const rows = PRICE_FIELDS.filter(([k]) => PRICES[k] !== null && PRICES[k] !== undefined && PRICES[k] !== "")
-    .map(([k, n, u]) => '<div class="tdp"><span>' + n + '</span><b>' + esc(PRICES[k]) + '</b><i>' + u + '</i></div>').join("");
-  if (!rows) return '<div class="tdnote">أسعار اليوم لسه ما نزلتش.<br>الأدمن بيكتبها كل يوم الصبح.</div>';
-  return '<div class="tdps">' + rows + '</div><div class="tdnote tdwhen">آخر تحديث: ' + esc(dayName(PRICES.day)) + '</div>';
+  const val = (row, k) => { const v = t[k]; if (v === null || v === undefined) return null;
+    let c = t[k + "_chg"]; if ((c === null || c === undefined) && p && p[k] != null) c = Math.round((v - p[k]) * 100) / 100;
+    return { v, c } };
+  const row = (label, unit, r) => '<div class="tdp"><span>' + label + '</span><b>' + money(r.v) + '</b><i>' + unit + '</i>' + chgHTML(r.c) + '</div>';
+  const usd = val(t, "usd"), g24 = val(t, "gold24"), g21 = val(t, "gold21");
+  const world = t.src === "international";
+  const srcName = world ? "" : (t.src || "");
+  const when = t.fetched_at ? new Date(t.fetched_at) : null;
+  const whenTxt = when && !isNaN(when) ? arDay(when) + " " + hhmm(when) : "";
+  return '<div class="tdps">' +
+      (usd ? row("الدولار", "جنيه", usd) : "") +
+      (g24 || g21 ? '<div class="tdphead">الذهب (' + (world ? "سعر عالمي" : "سعر السوق المصري") + ')</div>' : "") +
+      (g24 ? row("عيار ٢٤", "جنيه/جرام", g24) : "") +
+      (g21 ? row("عيار ٢١", "جنيه/جرام", g21) : "") +
+    '</div>' +
+    (world ? '<div class="tdnote">ده سعر السوق العالمي مش سعر المحل. سعر السوق المصري بيزيد عليه بهامش محلي (مصنعية وشغل)، فسعر المحل بيبقى أعلى.</div>' : "") +
+    '<div class="tdnote tdwhen">' + (srcName ? "المصدر: " + esc(srcName) + " · " : "") + (whenTxt ? "آخر تحديث: " + whenTxt : "") + '</div>';
 }
 function renderToday() {
   const box = $("today"); if (!box) return;
@@ -299,19 +321,19 @@ function setSync(t){const el=$("sync");if(el)el.textContent=t}
 
 index();renderHome();route();refreshAdminBadge();
 
-// أسعار اليوم بتتقرأ لوحدها، مش مع الأخبار، عشان أي مشكلة فيها ما توقفش حاجة تانية.
+// أسعار اليوم بتتقرأ لوحدها من prices.json، مش مع الأخبار، عشان أي مشكلة فيها ما توقفش حاجة تانية.
 let pricesAt = 0, pricesBusy = false;
-function loadPrices(){
-  if (pricesBusy || Date.now() - pricesAt < 300000) return;
+function loadPrices() {
+  if (pricesBusy || Date.now() - pricesAt < 600000) return;
   pricesBusy = true; pricesAt = Date.now();
-  DB.listPrices().then(rows => {
-    const p = rows && rows[0];
-    // لو السيرفر رجّع فاضي يبقى الأسعار اتشالت: نمسح النسخة المحفوظة كمان،
-    // عشان ما يفضلش جهاز بيوري أرقام قديمة. لو الطلب فشل (نت) بنسيب النسخة زي ما هي.
-    PRICES = p || null;
-    if (p) savePricesLocal(p); else { try { localStorage.removeItem("emyay-prices") } catch (e) {} }
-    pricesState = "ok";
-  }).catch(() => { pricesState = "ok" })
+  fetch("prices.json", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
+    .then(d => {
+      if (d && d.days && d.days.length) { PD = d; savePricesLocal(d); }
+      else { PD = null; try { localStorage.removeItem("emyay-prices") } catch (e) {} }
+      pricesState = "ok";
+    })
+    .catch(() => { pricesState = "ok" })
     .finally(() => { pricesBusy = false; renderToday() });
 }
 
@@ -338,14 +360,15 @@ if(DB.configured){
   window.addEventListener("offline", ()=>{newsState="offline";rerender()});
   window.addEventListener("online", ()=>{newsState="loading";rerender()});
   startLive();
-  // أسعار اليوم: طلب صغير بعد أول رسم، عشان ما يبطّئش فتح التطبيق.
-  loadPrices();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) loadPrices() });
 }else{
   setSync("وضع تجريبي (بيانات محلية)");
 }
 
 // كل دقيقة بنحدّث كارت «النهاردة» عشان العدّاد والصلاة الجاية يفضلوا صح.
 setInterval(()=>{if(!document.hidden)renderToday()},60000);
+
+// أسعار اليوم: طلب صغير بعد أول رسم، عشان ما يبطّئش فتح التطبيق.
+setTimeout(loadPrices, 300);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadPrices() });
 
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){navigator.serviceWorker.register("sw.js").catch(()=>{})}

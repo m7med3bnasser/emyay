@@ -106,7 +106,11 @@ if (items.length) {
   console.log(`pending=${items.length} devices=${devices.length}`);
   for (const item of items) {
     const payload = { title: field(item, "title"), body: field(item, "body"), tag: field(item, "tag"), url: "./" };
-    const res = await fanout(devices, payload);
+    // to=admin يعني الإشعار لجهاز الأدمن بس (للتجربة)؛ غير كده للكل زي الأول.
+    const targets = field(item, "to") === "admin"
+      ? devices.filter(d => String(d.ua || "").indexOf("admin|") === 0)
+      : devices;
+    const res = await fanout(targets, payload);
     await patchField(item.name, "status", { stringValue: "sent" });
     console.log(`sent ok=${res.ok} removed=${res.dead} failed=${res.fail} item=${item.name.split("/").pop()}`);
   }

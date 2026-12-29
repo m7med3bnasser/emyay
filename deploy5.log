@@ -1,71 +1,82 @@
 ++ jq -r 'keys[]' payload-prices.json
 + for p in $(jq -r 'keys[]' payload-prices.json)
-++ dirname .github/workflows/daily-prices.yml
-+ mkdir -p .github/workflows
-+ jq -r --arg k .github/workflows/daily-prices.yml '.[$k]' payload-prices.json
-+ base64 -d
-+ echo 'wrote .github/workflows/daily-prices.yml 0'
-wrote .github/workflows/daily-prices.yml 0
++ case "$p" in
++ echo 'skip .github/workflows/daily-prices.yml (workflow files need the browser)'
+skip .github/workflows/daily-prices.yml (workflow files need the browser)
++ continue
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname admin.html
 + mkdir -p .
 + jq -r --arg k admin.html '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote admin.html 0'
-wrote admin.html 0
++ echo 'wrote admin.html'
+wrote admin.html
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname css/style.css
 + mkdir -p css
 + jq -r --arg k css/style.css '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote css/style.css 0'
-wrote css/style.css 0
++ echo 'wrote css/style.css'
+wrote css/style.css
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname index.html
 + mkdir -p .
 + jq -r --arg k index.html '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote index.html 0'
-wrote index.html 0
++ echo 'wrote index.html'
+wrote index.html
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname js/app.js
 + mkdir -p js
 + jq -r --arg k js/app.js '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote js/app.js 0'
-wrote js/app.js 0
++ echo 'wrote js/app.js'
+wrote js/app.js
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname prices.json
 + mkdir -p .
 + jq -r --arg k prices.json '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote prices.json 0'
-wrote prices.json 0
++ echo 'wrote prices.json'
+wrote prices.json
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname scripts/prices.mjs
 + mkdir -p scripts
 + jq -r --arg k scripts/prices.mjs '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote scripts/prices.mjs 0'
-wrote scripts/prices.mjs 0
++ echo 'wrote scripts/prices.mjs'
+wrote scripts/prices.mjs
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname scripts/push.mjs
 + mkdir -p scripts
 + jq -r --arg k scripts/push.mjs '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote scripts/push.mjs 0'
-wrote scripts/push.mjs 0
++ echo 'wrote scripts/push.mjs'
+wrote scripts/push.mjs
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname scripts/queue-push.mjs
 + mkdir -p scripts
 + jq -r --arg k scripts/queue-push.mjs '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote scripts/queue-push.mjs 0'
-wrote scripts/queue-push.mjs 0
++ echo 'wrote scripts/queue-push.mjs'
+wrote scripts/queue-push.mjs
 + for p in $(jq -r 'keys[]' payload-prices.json)
++ case "$p" in
 ++ dirname sw-core.js
 + mkdir -p .
 + jq -r --arg k sw-core.js '.[$k]' payload-prices.json
 + base64 -d
-+ echo 'wrote sw-core.js 0'
-wrote sw-core.js 0
++ echo 'wrote sw-core.js'
+wrote sw-core.js
++ git config user.name 'emyay deploy'
++ git config user.email 149014437+m7med3bnasser@users.noreply.github.com
++ git rm -q --ignore-unmatch payload-prices.json 'payload-prices (2).json' deploy.log deploy4.log
++ git add -A

@@ -137,6 +137,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .tdp span{color:var(--mut);min-width:96px}
 .tdp b{font-weight:800;font-variant-numeric:tabular-nums}
 .tdp i{font-style:normal;font-size:.72rem;color:var(--mut)}
+.tdphead{margin:8px 0 2px;font-size:.78rem;color:var(--mut);font-weight:700}
+.tdp em{font-style:normal;font-size:.72rem;font-weight:700;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.tdp em.up{color:var(--wa)}
+.tdp em.down{color:var(--red)}
 .tdnote{font-size:.8rem;color:var(--mut);line-height:1.7}
 .tdwhen{margin-top:6px;font-size:.72rem}
 .tdnews{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
