@@ -14,21 +14,20 @@ jobs:
           {
             set -x
             for p in $(jq -r 'keys[]' payload-prices.json); do
+              case "$p" in .github/workflows/*) echo "skip $p (workflow files need the browser)"; continue;; esac
               mkdir -p "$(dirname "$p")"
               jq -r --arg k "$p" '.[$k]' payload-prices.json | base64 -d > "$p"
               echo "wrote $p"
             done
-          } > deploy5.log 2>&1
-          {
-            set -x
             git config user.name "emyay deploy"
             git config user.email "149014437+m7med3bnasser@users.noreply.github.com"
+            git rm -q --ignore-unmatch payload-prices.json "payload-prices (2).json" deploy.log deploy4.log
             git add -A
-            git commit -m "أسعار اليوم + إشعار الذهب"
+            git commit -m "أسعار اليوم من مصادر مصرية + إشعار الذهب"
             echo "commit=$?"
             git push origin HEAD:main
             echo "push=$?"
-          } >> deploy5.log 2>&1
+          } > deploy5.log 2>&1
           git add deploy5.log
           git commit -m "لوج ٥" || true
           git push origin HEAD:main || true
