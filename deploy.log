@@ -1,0 +1,2 @@
+++ jq -r 'keys[]' payload-prices.json
+jq: error: Could not open file payload-prices.json: No such file or directory
