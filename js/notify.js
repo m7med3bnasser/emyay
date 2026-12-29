@@ -41,7 +41,7 @@ function isStandalone() {
 // لو التسجيل فشل، بنكتب السبب في devices باسم ERR_sa<0|1>_<كود> عشان نقدر نشوفه من غير ما حد يقرأ رسالة.
 async function recordFail(err) {
   try {
-    const f = await DB.init();
+    const f = await tag("init", DB.init());
     if (!f) return;
     const fsx = f.fs;
     const sa = isStandalone() ? 1 : 0;
@@ -50,12 +50,17 @@ async function recordFail(err) {
     await fsx.setDoc(fsx.doc(f.db, "devices", id), {
       t: id,
       p: isIOS() ? "ios" : (/Android/i.test(navigator.userAgent) ? "android" : "web"),
-      ua: ("admin|err:" + String((err && err.message) || "")).slice(0, 190),
+      ua: ("admin|err:" + (err && err.step ? "[" + err.step + "] " : "") + String((err && err.message) || "")).slice(0, 190),
       lang: String(navigator.language || "ar").slice(0, 12),
       at: fsx.serverTimestamp()
     });
   } catch (e2) {}
 }
+// بيعلّم الخطوة اللي فشلت عشان نعرف السبب بالظبط.
+async function tag(name, p) {
+  try { return await p; } catch (e) { try { e.step = name; } catch (x) {} throw e; }
+}
+
 async function enableInner(opts) {
   const st = status();
   if (st !== "default" && st !== "granted") throw Object.assign(new Error(st), { code: st });
@@ -67,7 +72,7 @@ async function enableInner(opts) {
   if (!f) throw new Error("not-configured");
   // الموقع بيستخدم سوّيبر واحد على نفس النطاق (sw.js للتخزين وfirebase-messaging-sw.js للإشعارات).
   // لو طلبنا التوكن والسوّيبر الجديد لسه بيتفعّل، getToken بيفشل من غير ما يبان السبب.
-  let reg = await navigator.serviceWorker.register(SW_URL, { scope: "./" });
+  let reg = await tag("sw-register", navigator.serviceWorker.register(SW_URL, { scope: "./" }));
   const pending = reg.installing || reg.waiting;
   if (pending && pending.state !== "activated") {
     await new Promise(function (resolve) {
@@ -78,7 +83,7 @@ async function enableInner(opts) {
   }
   reg = (await navigator.serviceWorker.getRegistration("./")) || reg;
   await navigator.serviceWorker.ready;
-  const token = await msgMod.getToken(msgMod.getMessaging(f.app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+  const token = await tag("get-token", msgMod.getToken(msgMod.getMessaging(f.app), { vapidKey: VAPID, serviceWorkerRegistration: reg }));
   if (!token) throw new Error("no-token");
   const { doc, setDoc, serverTimestamp } = f.fs;
   const platform = isIOS() ? "ios" : (/Android/i.test(navigator.userAgent) ? "android" : "web");
