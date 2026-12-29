@@ -18,7 +18,7 @@ function isInApp() {
     (/Android/i.test(ua) && /;\s*wv\)/i.test(ua));
 }
 function isInstalled() {
-  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  return isStandalone();
 }
 export function status() {
   if (!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)) return "unsupported";
@@ -28,7 +28,35 @@ export function status() {
   return "default";
 }
 
-export async function enable(opts) {
+
+// هل الصفحة شغالة كتطبيق متثبت على الشاشة الرئيسية (شرط Web Push على الآيفون)؟
+function isStandalone() {
+  try {
+    if (navigator.standalone === true) return true;
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
+  } catch (e) {}
+  return false;
+}
+
+// لو التسجيل فشل، بنكتب السبب في devices باسم ERR_sa<0|1>_<كود> عشان نقدر نشوفه من غير ما حد يقرأ رسالة.
+async function recordFail(err) {
+  try {
+    const f = await DB.init();
+    if (!f) return;
+    const fsx = f.fs;
+    const sa = isStandalone() ? 1 : 0;
+    const raw = String((err && (err.code || err.name)) || "unknown").replace(/[^A-Za-z0-9_]/g, "_").slice(0, 50);
+    const id = "ERR_sa" + sa + "_" + raw;
+    await fsx.setDoc(fsx.doc(f.db, "devices", id), {
+      t: id,
+      p: isIOS() ? "ios" : (/Android/i.test(navigator.userAgent) ? "android" : "web"),
+      ua: ("admin|err:" + String((err && err.message) || "")).slice(0, 190),
+      lang: String(navigator.language || "ar").slice(0, 12),
+      at: fsx.serverTimestamp()
+    });
+  } catch (e2) {}
+}
+async function enableInner(opts) {
   const st = status();
   if (st !== "default" && st !== "granted") throw Object.assign(new Error(st), { code: st });
   if (Notification.permission !== "granted") {
@@ -62,6 +90,15 @@ export async function enable(opts) {
     at: serverTimestamp()
   });
   return token;
+}
+
+export async function enable(opts) {
+  try {
+    return await enableInner(opts);
+  } catch (err) {
+    await recordFail(err);
+    throw err;
+  }
 }
 
 // تسجيل جهاز الأدمن عشان يوصله إشعار بأي خبر مقترح جديد.
