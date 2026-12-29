@@ -62,6 +62,14 @@ export async function enableAdmin() {
   return await enable({ admin: true });
 }
 
+// تسجيل جهاز الأدمن من لوحة الأدمن نفسها: بيطلب إذن الإشعارات لو لسه مش ممنوح،
+// وبعدها بيسجّل نفس التوكن بعلامة admin| عشان الإشعارات الموجهة للأدمن توصله.
+export async function registerAdminDevice() {
+  const st = status();
+  if (st === "unsupported" || st === "ios-install" || st === "denied") throw Object.assign(new Error(st), { code: st });
+  return await enable({ admin: true });
+}
+
 // ربط الزرار لو موجود في الصفحة
 const btn = document.getElementById("nbtn");
 const note = document.getElementById("nmsg");
