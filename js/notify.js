@@ -118,6 +118,17 @@ export async function registerAdminDevice() {
   return await enable({ admin: true });
 }
 
+// لو الإذن ممنوح والجهاز لسه مش مسجّل، بنحاول نسجّله لوحدنا مرة واحدة في كل فتحة.
+// من غير أي دوس، ومن غير ما نسأل على إذن من جديد.
+(async function silentRegister() {
+  try {
+    if (status() !== "granted") return;
+    const K = "emyay-reg-try";
+    try { if (sessionStorage.getItem(K) === "1") return; sessionStorage.setItem(K, "1"); } catch (e) {}
+    await enable();
+  } catch (e) {}
+})();
+
 // ربط الزرار لو موجود في الصفحة
 const btn = document.getElementById("nbtn");
 const note = document.getElementById("nmsg");
