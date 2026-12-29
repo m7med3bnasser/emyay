@@ -1,0 +1,71 @@
+++ jq -r 'keys[]' payload-prices.json
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname .github/workflows/daily-prices.yml
++ mkdir -p .github/workflows
++ jq -r --arg k .github/workflows/daily-prices.yml '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote .github/workflows/daily-prices.yml 0'
+wrote .github/workflows/daily-prices.yml 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname admin.html
++ mkdir -p .
++ jq -r --arg k admin.html '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote admin.html 0'
+wrote admin.html 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname css/style.css
++ mkdir -p css
++ jq -r --arg k css/style.css '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote css/style.css 0'
+wrote css/style.css 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname index.html
++ mkdir -p .
++ jq -r --arg k index.html '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote index.html 0'
+wrote index.html 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname js/app.js
++ mkdir -p js
++ jq -r --arg k js/app.js '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote js/app.js 0'
+wrote js/app.js 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname prices.json
++ mkdir -p .
++ jq -r --arg k prices.json '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote prices.json 0'
+wrote prices.json 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname scripts/prices.mjs
++ mkdir -p scripts
++ jq -r --arg k scripts/prices.mjs '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote scripts/prices.mjs 0'
+wrote scripts/prices.mjs 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname scripts/push.mjs
++ mkdir -p scripts
++ jq -r --arg k scripts/push.mjs '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote scripts/push.mjs 0'
+wrote scripts/push.mjs 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname scripts/queue-push.mjs
++ mkdir -p scripts
++ jq -r --arg k scripts/queue-push.mjs '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote scripts/queue-push.mjs 0'
+wrote scripts/queue-push.mjs 0
++ for p in $(jq -r 'keys[]' payload-prices.json)
+++ dirname sw-core.js
++ mkdir -p .
++ jq -r --arg k sw-core.js '.[$k]' payload-prices.json
++ base64 -d
++ echo 'wrote sw-core.js 0'
+wrote sw-core.js 0
