@@ -81,19 +81,19 @@ async function enableInner(opts) {
       setTimeout(resolve, 8000);
     });
   }
-  reg = (await navigator.serviceWorker.getRegistration("./")) || reg;
-  await navigator.serviceWorker.ready;
-  const token = await tag("get-token", msgMod.getToken(msgMod.getMessaging(f.app), { vapidKey: VAPID, serviceWorkerRegistration: reg }));
+  reg = (await tag("sw-get", navigator.serviceWorker.getRegistration("./"))) || reg;
+  await tag("sw-ready", navigator.serviceWorker.ready);
+  const token = await tag("get-token", (async () => msgMod.getToken(msgMod.getMessaging(f.app), { vapidKey: VAPID, serviceWorkerRegistration: reg }))());
   if (!token) throw new Error("no-token");
   const { doc, setDoc, serverTimestamp } = f.fs;
   const platform = isIOS() ? "ios" : (/Android/i.test(navigator.userAgent) ? "android" : "web");
-  await setDoc(doc(f.db, "devices", token), {
+  await tag("save", (async () => setDoc(doc(f.db, "devices", token), {
     t: token,
     p: platform,
     ua: (opts && opts.admin ? "admin|" : "") + String(navigator.userAgent).slice(0, (opts && opts.admin ? 193 : 180)),
     lang: String(navigator.language || "ar").slice(0, 12),
     at: serverTimestamp()
-  });
+  }))());
   return token;
 }
 
