@@ -74,8 +74,21 @@ async function enableInner(opts) {
   // لو طلبنا التوكن والسوّيبر الجديد لسه بيتفعّل، getToken بيفشل من غير ما يبان السبب.
   // سوّيبر واحد بس على النطاق: بنستخدم sw.js اللي مسجّل أصلاً بدل ما نسجّل ملف تاني.
   // آيفون بيرفض سوّيبر تاني على نفس النطاق ويرمي NetworkError: Load failed.
-  let reg = await tag("sw-get", navigator.serviceWorker.getRegistration("./"));
-  if (!reg) reg = await tag("sw-register", navigator.serviceWorker.register("./sw.js", { scope: "./" }));
+  let reg = null;
+  try { reg = await tag("sw-get", navigator.serviceWorker.getRegistration("/")); } catch (e0) { reg = null; }
+  if (!reg) {
+    try {
+      reg = await tag("sw-register", navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }));
+    } catch (e1) {
+      // لو التسجيل فشل بس فيه تسجيل موجود بالفعل، بنكمل بيه.
+      const r = await tag("sw-fallback", Promise.race([
+        navigator.serviceWorker.ready.then(function (x) { return x; }).catch(function () { return null; }),
+        new Promise(function (res) { setTimeout(function () { res(null); }, 10000); })
+      ]));
+      if (!r) throw e1;
+      reg = r;
+    }
+  }
   const pending = reg.installing || reg.waiting;
   if (pending && pending.state !== "activated") {
     await new Promise(function (resolve) {
