@@ -61,6 +61,11 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
       <p>حسابك متسجل بكلمة سر. اربط جوجل مرة واحدة بس، وبعدها هتدخل بدوسة واحدة من غير باسورد.</p>
       <div class="btns"><button class="btn pri" type="button" data-act="link-google">اربط الدخول بجوجل</button></div>
     </div>
+    <div class="adm" id="pushbox">
+      <h3>إشعارات الموبايل</h3>
+      <p class="muted" id="pushstate">بنجهّز…</p>
+      <div class="btns"><button class="btn pri" type="button" id="pushbtn">🔔 فعّل الإشعارات</button></div>
+    </div>
     <div class="tabs" id="tabs">
       <button class="chip" data-tab="req" aria-pressed="true">📥 الطلبات <span id="rc"></span></button>
       <button class="chip" data-tab="news" aria-pressed="false">📰 الأخبار</button>
@@ -124,7 +129,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
-<script type="module" src="js/admin.js?v=27"></script>
+<script type="module" src="js/admin.js?v=28"></script>
 <script>
 /* يظهر رسالة بس لو الصفحة وقعت فعلاً (خطأ في تحميل ملف أو خطأ في التشغيل)،
    أو لو عدّت 25 ثانية ومفيش أي قسم ظاهر. مش مجرد تحميل بطيء. */
