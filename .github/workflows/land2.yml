@@ -1,0 +1,26 @@
+# مرة واحدة: بينزّل ملفات من payload-prices.json على main ويمسح نفسه.
+name: land2
+on: push
+permissions: { contents: write }
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: apply
+        run: |
+          set -x
+          if [ ! -f payload-prices.json ]; then echo "no payload"; exit 0; fi
+          for p in $(jq -r 'keys[]' payload-prices.json); do
+            mkdir -p "$(dirname "$p")"
+            jq -r --arg k "$p" '.[$k]' payload-prices.json | base64 -d > "$p"
+            echo "wrote $p"
+          done
+          git config user.name "emyay deploy"
+          git config user.email "149014437+m7med3bnasser@users.noreply.github.com"
+          git rm -q --ignore-unmatch payload-prices.json .github/workflows/land2.yml ".github/workflows/land-prices.yml" "payload-prices (2).json" ".github/workflows/apply-files (4).yml" || true
+          git add -A
+          git commit -m "أسعار اليوم من مصادر مصرية كل يوم + إشعار (app, sw, prices)" || echo "nothing to commit"
+          git push origin HEAD:main
