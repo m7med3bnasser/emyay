@@ -72,7 +72,10 @@ async function enableInner(opts) {
   if (!f) throw new Error("not-configured");
   // الموقع بيستخدم سوّيبر واحد على نفس النطاق (sw.js للتخزين وfirebase-messaging-sw.js للإشعارات).
   // لو طلبنا التوكن والسوّيبر الجديد لسه بيتفعّل، getToken بيفشل من غير ما يبان السبب.
-  let reg = await tag("sw-register", navigator.serviceWorker.register(SW_URL, { scope: "./" }));
+  // سوّيبر واحد بس على النطاق: بنستخدم sw.js اللي مسجّل أصلاً بدل ما نسجّل ملف تاني.
+  // آيفون بيرفض سوّيبر تاني على نفس النطاق ويرمي NetworkError: Load failed.
+  let reg = await tag("sw-get", navigator.serviceWorker.getRegistration("./"));
+  if (!reg) reg = await tag("sw-register", navigator.serviceWorker.register("./sw.js", { scope: "./" }));
   const pending = reg.installing || reg.waiting;
   if (pending && pending.state !== "activated") {
     await new Promise(function (resolve) {
