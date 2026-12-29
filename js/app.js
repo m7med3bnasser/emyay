@@ -147,7 +147,11 @@ function todayPrayers(now) {
   const h = prayerHours(now.getFullYear(), now.getMonth() + 1, now.getDate());
   return PRAYERS.map(([k, n]) => ({ k, n, at: new Date(base + h[k] * 3600e3) }));
 }
-const hhmm = d => { const f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ }); return f.format(d) };
+// الوقت بيتعرض ١٢ ساعة مع ص/م — أسرع في الفهم من ١٤:٤٥
+const hhmm = d => {
+  const s = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: TZ }).format(d);
+  return s.replace(/\s?AM/i, " ص").replace(/\s?PM/i, " م");
+};
 function left(d, now) {
   let m = Math.max(0, Math.round((d - now) / 6e4));
   const h = Math.floor(m / 60); m = m % 60;
