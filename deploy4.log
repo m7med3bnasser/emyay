@@ -1,0 +1,6 @@
+++ jq -r 'keys[]' payload-prices.json
+jq: error: Could not open file payload-prices.json: No such file or directory
++ git config user.name 'emyay deploy'
++ git config user.email 149014437+m7med3bnasser@users.noreply.github.com
++ git rm -q --ignore-unmatch payload-prices.json 'payload-prices (2).json' .github/workflows/land-prices.yml .github/workflows/land2.yml '.github/workflows/apply-files (4).yml' deploy.log
++ git add -A
