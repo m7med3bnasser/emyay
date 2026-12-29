@@ -2,16 +2,16 @@
  "days": [
   {
    "day": "2026-12-29",
-   "fetched_at": "2026-12-29T12:14:09.706Z",
+   "fetched_at": "2026-12-29T13:58:39.006Z",
    "usd": 53.88,
    "usd_chg": -0.08,
-   "gold24": 6429.92,
-   "gold24_chg": 18.74,
-   "gold21": 5626.74,
-   "gold21_chg": 16.4,
+   "gold24": 6409.45,
+   "gold24_chg": -1.73,
+   "gold21": 5608.83,
+   "gold21_chg": -1.52,
    "src": "eg-goldprice.com",
    "src_url": "https://eg-goldprice.com/"
   }
  ],
- "updated_at": "2026-12-29T12:14:09.706Z"
+ "updated_at": "2026-12-29T13:58:39.006Z"
 }
