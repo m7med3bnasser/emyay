@@ -37,7 +37,18 @@ export async function enable(opts) {
   }
   const f = await DB.init();
   if (!f) throw new Error("not-configured");
-  const reg = await navigator.serviceWorker.register(SW_URL, { scope: "./" });
+  // الموقع بيستخدم سوّيبر واحد على نفس النطاق (sw.js للتخزين وfirebase-messaging-sw.js للإشعارات).
+  // لو طلبنا التوكن والسوّيبر الجديد لسه بيتفعّل، getToken بيفشل من غير ما يبان السبب.
+  let reg = await navigator.serviceWorker.register(SW_URL, { scope: "./" });
+  const pending = reg.installing || reg.waiting;
+  if (pending && pending.state !== "activated") {
+    await new Promise(function (resolve) {
+      const done = function () { if (pending.state === "activated") { pending.removeEventListener("statechange", done); resolve(); } };
+      pending.addEventListener("statechange", done);
+      setTimeout(resolve, 8000);
+    });
+  }
+  reg = (await navigator.serviceWorker.getRegistration("./")) || reg;
   await navigator.serviceWorker.ready;
   const token = await msgMod.getToken(msgMod.getMessaging(f.app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
   if (!token) throw new Error("no-token");
