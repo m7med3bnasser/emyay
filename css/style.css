@@ -114,3 +114,31 @@ html,body{max-width:100%;overflow-x:hidden}
 /* شارة الأدمن: عدد اللي مستني موافقة */
 #abtn{position:relative;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .abadge{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+
+/* --- كارت «النهاردة»: مواقيت الصلاة + أسعار اليوم + آخر خبر --- */
+.today{background:var(--sf);border-radius:16px;padding:14px;margin:12px 0 4px;border:1px solid var(--line);border-inline-start:5px solid var(--sun)}
+.tdhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.tdhead b{font-size:1.05rem;font-weight:800}
+.tdhead span{font-size:.75rem;color:var(--mut)}
+.tdnext{display:flex;align-items:baseline;gap:8px;background:var(--chip);border-radius:12px;padding:8px 12px;flex-wrap:wrap}
+.tdnext span{font-size:.75rem;color:var(--mut)}
+.tdnext b{font-size:1.05rem;color:var(--br)}
+.tdnext em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums}
+.tdnext i{margin-inline-start:auto;font-style:normal;font-size:.78rem;color:var(--mut)}
+.tdtimes{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;text-align:center;font-variant-numeric:tabular-nums}
+.tdtimes span{display:grid;gap:1px;padding:4px 2px;border-radius:8px}
+.tdtimes i{font-style:normal;font-size:.7rem;color:var(--mut)}
+.tdtimes b{font-size:.78rem;font-weight:700}
+.tdtimes .on{background:var(--chip)}
+.tdtimes .on i,.tdtimes .on b{color:var(--br)}
+.tdsep{height:1px;background:var(--line);margin:10px 0}
+.tdps{display:grid;gap:6px}
+.tdp{display:flex;align-items:baseline;gap:8px;font-size:.9rem}
+.tdp span{color:var(--mut);min-width:96px}
+.tdp b{font-weight:800;font-variant-numeric:tabular-nums}
+.tdp i{font-style:normal;font-size:.72rem;color:var(--mut)}
+.tdnote{font-size:.8rem;color:var(--mut);line-height:1.7}
+.tdwhen{margin-top:6px;font-size:.72rem}
+.tdnews{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.tdnews span{display:block;font-size:.72rem;color:var(--mut)}
+.tdnews b{font-size:.9rem}
