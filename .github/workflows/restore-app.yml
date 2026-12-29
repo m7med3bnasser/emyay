@@ -1,0 +1,23 @@
+# مرة واحدة: بيرجّع js/app.js من تاريخ الريبو (النسخة اللي فيها تصليح كاش الأسعار).
+name: restore app.js
+on:
+  push:
+    paths:
+      - '.github/workflows/restore-app.yml'
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: restore js/app.js
+        run: |
+          git show "9679d88:js/app (2).js" > js/app.js
+          git config user.name "emyay restore"
+          git config user.email "149014437+m7med3bnasser@users.noreply.github.com"
+          git add js/app.js
+          git commit -m "رجّع js/app.js بالنسخة اللي فيها تصليح كاش الأسعار"
+          git push
