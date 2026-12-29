@@ -80,3 +80,19 @@ wrote sw-core.js
 + git config user.email 149014437+m7med3bnasser@users.noreply.github.com
 + git rm -q --ignore-unmatch payload-prices.json 'payload-prices (2).json' deploy.log deploy4.log
 + git add -A
++ git commit -m 'أسعار اليوم من مصادر مصرية + إشعار الذهب'
+[main 9abdf70] أسعار اليوم من مصادر مصرية + إشعار الذهب
+ 11 files changed, 281 insertions(+), 78 deletions(-)
+ rename deploy.log => deploy5.log (60%)
+ delete mode 100644 payload-prices (2).json
+ delete mode 100644 payload-prices.json
+ create mode 100644 prices.json
+ create mode 100644 scripts/prices.mjs
+ create mode 100644 scripts/queue-push.mjs
++ echo commit=0
+commit=0
++ git push origin HEAD:main
+To https://github.com/m7med3bnasser/emyay
+   efe6d79..9abdf70  HEAD -> main
++ echo push=0
+push=0
