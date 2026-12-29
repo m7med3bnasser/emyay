@@ -99,6 +99,6 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <script type="module" src="js/app.js?v=32"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
-<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="emyay-updated"&&d.v){var k="emyayReload-"+d.v;try{if(sessionStorage.getItem(k)!=="1"){sessionStorage.setItem(k,"1");location.reload()}}catch(x){}}})}if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>
 </html>
