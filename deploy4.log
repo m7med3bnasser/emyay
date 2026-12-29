@@ -4,3 +4,16 @@ jq: error: Could not open file payload-prices.json: No such file or directory
 + git config user.email 149014437+m7med3bnasser@users.noreply.github.com
 + git rm -q --ignore-unmatch payload-prices.json 'payload-prices (2).json' .github/workflows/land-prices.yml .github/workflows/land2.yml '.github/workflows/apply-files (4).yml' deploy.log
 + git add -A
++ git status --short
+AM deploy4.log
++ git commit -m 'أسعار اليوم من مصادر مصرية + إشعار الذهب'
+[main 8316529] أسعار اليوم من مصادر مصرية + إشعار الذهب
+ 1 file changed, 6 insertions(+)
+ create mode 100644 deploy4.log
++ echo commit=0
+commit=0
++ git push origin HEAD:main
+To https://github.com/m7med3bnasser/emyay
+   194b31a..8316529  HEAD -> main
++ echo push=0
+push=0
