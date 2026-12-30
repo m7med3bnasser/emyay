@@ -202,7 +202,6 @@ function pricesHTML() {
     '<div class="tdnote tdwhen">' + (srcName ? "المصدر: " + esc(srcName) + " · " : "") + (whenTxt ? "آخر تحديث: " + whenTxt : "") + '</div>';
 }
 function renderToday() {
-  const box = $("today"); if (!box) return;
   const now = new Date();
   const ps = todayPrayers(now);
   const next = ps.filter(p => p.at > now)[0];
@@ -212,9 +211,14 @@ function renderToday() {
     : '<div class="tdnext"><span>خلصت صلوات النهاردة</span><b>الفجر</b><em>' + hhmm(ps[0].at) + '</em><i>بعد ' + left(new Date(ps[0].at.getTime() + 864e5), now) + '</i></div>';
   const n = NEWS.slice().sort(byNew)[0];
   const news = n ? '<a class="tdnews" href="#news"><span>آخر خبر</span><b>' + esc(n.t) + '</b></a>' : "";
+  // أسعار اليوم كارت لوحدها فوق خانة البحث — دي الحاجة اللي الناس بتفتح التطبيق عشانها.
+  const pbox = $("prices");
+  if (pbox) pbox.innerHTML = '<div class="today" style="margin-top:0"><div class="tdhead"><b>أسعار اليوم</b><span>' + arDay(now) + '</span></div>' +
+    pricesHTML() + '</div>';
+  const box = $("today"); if (!box) return;
   box.innerHTML = '<div class="today"><div class="tdhead"><b>النهاردة</b><span>' + arDay(now) + ' · ' + PLACE.name + '</span></div>' +
     head + '<div class="tdtimes">' + list + '</div>' +
-    '<div class="tdsep"></div>' + pricesHTML() + news + '</div>';
+    (news ? '<div class="tdsep"></div>' + news : '') + '</div>';
 }
 
 function renderHome(){
