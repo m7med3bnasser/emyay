@@ -26,8 +26,9 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <header><div class="htxt"><h1>خدمات امياي</h1><p class="sub">كل خدمات القرية في مكان واحد</p><span class="sync" id="sync"></span></div><a id="abtn" class="tbtn" href="admin.html" aria-label="لوحة الأدمن" title="لوحة الأدمن" hidden>🔐<span id="abadge" class="abadge" hidden></span></a><button id="tbtn" class="tbtn" type="button" aria-label="الوضع الليلي" aria-pressed="false">🌙</button></header>
 <main>
 <section id="v-home">
-  <div id="prices"></div>
   <label class="search"><span aria-hidden="true">🔎</span><input id="hq" type="search" placeholder="محتاج إيه؟ دكتور، صيدلية، سبّاك…" aria-label="بحث"></label>
+  <h2>الأقسام <a href="#explore">عرض الكل</a></h2>
+  <div class="cats" id="cats"></div>
   <button id="ibtn" class="btn inst" type="button" hidden style="width:100%;margin:12px 0 6px">⬇️ ثبّت التطبيق</button>
   <p id="imsg" class="muted" hidden style="margin:0 2px 10px"></p>
   <button id="nbtn" class="btn pri" type="button" hidden style="width:100%;margin:0 0 6px">🔔 فعّل الإشعارات</button>
@@ -35,8 +36,6 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
   <div class="hres" id="hres" hidden></div>
   <div id="alert"></div>
   <div id="today"></div>
-  <h2>الأقسام <a href="#explore">عرض الكل</a></h2>
-  <div class="cats" id="cats"></div>
   <a class="cta" href="#add"><span aria-hidden="true" style="font-size:1.6rem">🏪</span><div><b>ضيف منشأتك</b><span>ضيفها وخلّي أهل القرية يوصلولك</span></div></a>
   <h2>آخر أخبار القرية <a href="#news">كل الأخبار</a></h2>
   <div id="hnews"></div>
@@ -97,7 +96,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
-<script type="module" src="js/app.js?v=33"></script>
+<script type="module" src="js/app.js?v=32"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="emyay-updated"&&d.v){var k="emyayReload-"+d.v;try{if(sessionStorage.getItem(k)!=="1"){sessionStorage.setItem(k,"1");location.reload()}}catch(x){}}})}if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
