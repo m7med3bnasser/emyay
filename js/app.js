@@ -234,7 +234,10 @@ function renderExplore(){
   const nq=norm(st.q);
   // الفتحة الممولة: الخدمة اللي دافعة/متفق عليها تطلع أول واحدة
   const r=promote(rankSort(SERVICES.filter(s=>!s.away&&(!st.cat||s.c==st.cat)&&(!st.fav||favs.includes(s.id))),nq),st.q,st.cat);
-  $("list").innerHTML=r.length?'<div class="empty" style="padding:2px 0 8px">'+r.length+' نتيجة</div>'+r.slice(0,st.lim).map(svc).join("")+(r.length>st.lim?'<button class="go" id="more" style="width:100%">عرض المزيد</button>':''):'<div class="empty">مفيش نتائج. جرّب كلمة تانية أو قسم تاني.</div>';
+  const emptyMsg = st.cat && !st.q
+    ? '<div class="empty">لسه مفيش حاجة متسجلة في القسم ده.<br>لو تعرف حد أو مكان يستفيد الناس منه، ابعتلنا اسمه من «ضيف منشأتك» وإحنا نضيفه.</div>'
+    : '<div class="empty">مفيش نتائج. جرّب كلمة تانية أو قسم تاني.</div>';
+  $("list").innerHTML=r.length?'<div class="empty" style="padding:2px 0 8px">'+r.length+' نتيجة</div>'+r.slice(0,st.lim).map(svc).join("")+(r.length>st.lim?'<button class="go" id="more" style="width:100%">عرض المزيد</button>':''):emptyMsg;
 }
 function renderNews(){
   const ts=[["","الكل"],["urgent","عاجل"],["news","أخبار"],["death","وفيات"]];
