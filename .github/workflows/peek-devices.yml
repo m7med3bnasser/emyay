@@ -1,0 +1,34 @@
+# مؤقت: بيعدّ أجهزة الإشعارات في Firestore ويطبع آخر المسجّلين. بيتمسح بعد الاستخدام.
+name: peek devices
+on:
+  push:
+    paths: [".github/workflows/peek-devices.yml"]
+  workflow_dispatch:
+permissions: { contents: read, id-token: write }
+jobs:
+  peek:
+    runs-on: ubuntu-latest
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
+          service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
+          token_format: access_token
+      - name: list devices
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -e
+          curl -sS -H "Authorization: Bearer $ACCESS_TOKEN" \
+            "https://firestore.googleapis.com/v1/projects/news-13f29/databases/(default)/documents/devices?pageSize=300" -o dev.json
+          jq -r '"TOTAL=" + ((.documents|length)|tostring)' dev.json
+          jq -r '"NEW_SINCE_2026-12-30T12:00Z=" + (([.documents[]|select((.fields.at.timestampValue // "") >= "2026-12-30T12:00:00Z")]|length)|tostring)' dev.json
+          echo "---- newest 15"
+          jq -r '[.documents[]|{at:(.fields.at.timestampValue // ""),p:(.fields.p.stringValue // ""),lang:(.fields.lang.stringValue // ""),ua:(.fields.ua.stringValue // "")}]|sort_by(.at)|reverse|.[0:15][]|"\(.at) | \(.p) | \(.lang) | \(.ua[0:70])"' dev.json
+          echo "---- ios devices"
+          jq -r '[.documents[]|{at:(.fields.at.timestampValue // ""),p:(.fields.p.stringValue // ""),ua:(.fields.ua.stringValue // "")}|select(.p=="ios" or (.ua|test("iPhone|iPad|iPod")))]|sort_by(.at)|reverse|.[]|"\(.at) | \(.p) | \(.ua[0:70])"' dev.json
+          echo "---- admin tagged"
+          jq -r '[.documents[]|{at:(.fields.at.timestampValue // ""),ua:(.fields.ua.stringValue // "")}|select(.ua|startswith("admin|"))]|.[]|"\(.at) | \(.ua[0:70])"' dev.json
+          echo "---- next page token"
+          jq -r '.nextPageToken // "none"' dev.json
