@@ -322,8 +322,10 @@ function renderMkt() {
       ? '<button class="btn pri" data-act="approve-mkt" data-id="' + it.id + '">✔ قبول ونشر</button><button class="btn red" data-act="reject-mkt" data-id="' + it.id + '">✖ رفض</button>'
       : '<button class="btn red" data-act="del-mkt" data-id="' + it.id + '">حذف</button>') +
     '</div></div>';
+  const demo = mkAct.filter(x => x.cat === "demo").length;
   box.innerHTML = '<h2>مستنية الموافقة</h2>' + (mkPend.map(x => row(x, true)).join("") || '<div class="empty">مفيش إعلانات مستنية 🎉</div>') +
-    '<h2>المنشورة في السوق</h2>' + (mkAct.map(x => row(x, false)).join("") || '<div class="empty">مفيش إعلانات منشورة.</div>');
+    '<h2>المنشورة في السوق</h2>' + (mkAct.map(x => row(x, false)).join("") || '<div class="empty">مفيش إعلانات منشورة.</div>') +
+    (demo ? '<div class="adm"><h3>إعلانات الديمو</h3><p>في السوق دلوقتي ' + demo + ' إعلان ديمو (أرقامها 01000000000). لما تبدأ الإعلانات الحقيقية، امسحهم كلهم مرة واحدة من هنا.</p><div class="btns"><button class="btn red" data-act="del-demo">🗑 امسح إعلانات الديمو (' + demo + ')</button></div></div>' : "");
 }
 // الإشعار اختياري: الأدمن بيعلّم على «بلّغ الناس» قبل ما يقبل، ولو ما علّمش مفيش إشعار.
 async function approveMkt(id) {
@@ -408,6 +410,7 @@ document.addEventListener("click", async e => {
       case "approve-mkt": b.disabled = true; await approveMkt(id); break;
       case "reject-mkt": if (confirm("رفض الإعلان؟")) { await SB.rejectMarketItem(id); toast("اترفض") } break;
       case "del-mkt": if (confirm("حذف الإعلان نهائيًا؟")) { await SB.deleteMarketItem(id); toast("اتحذف") } break;
+      case "del-demo": if (confirm("حذف كل إعلانات الديمو؟ الإعلانات الحقيقية مش هتتأثر.")) { await SB.deleteDemoMarket(); toast("اتمسحوا") } break;
       case "toggle-away": { const s = services.find(x => x.id === id); if (s) await SB.saveService(id, { ...s, away: !s.away }); break }
       case "edit": openEdit(services.find(x => x.id === id)); break;
       case "new-svc": openEdit(null); break;
@@ -415,6 +418,6 @@ document.addEventListener("click", async e => {
       case "seed": b.disabled = true; await seed(); b.disabled = false; break;
       case "backup": backup(); break;
     }
-    if (["approve", "reject", "approve-news", "reject-news", "del-news", "del-svc", "toggle-away", "approve-mkt", "reject-mkt", "del-mkt"].includes(b.dataset.act)) await refresh();
+    if (["approve", "reject", "approve-news", "reject-news", "del-news", "del-svc", "toggle-away", "approve-mkt", "reject-mkt", "del-mkt", "del-demo"].includes(b.dataset.act)) await refresh();
   } catch (err) { console.error(err); toast("حصلت مشكلة: " + (err.code || err.message)); b.disabled = false }
 });

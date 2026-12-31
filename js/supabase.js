@@ -209,7 +209,7 @@ export async function triggerPushNow() {
 // بحالة pending (سياسة mi_insert)، والموافقة/الرفض/الحذف للأدمن بس (is_admin()).
 export const listMarket = () => req("market_items?select=id,t,seller,note,price,phone,wa,thumb,at&status=eq.active&order=at.desc&limit=60");
 export const adminMarketPending = () => req("market_items?select=id,t,seller,note,price,phone,wa,thumb,at&status=eq.pending&order=at.desc&limit=60", AUTH);
-export const adminMarketActive = () => req("market_items?select=id,t,seller,note,price,phone,wa,thumb,at&status=eq.active&order=at.desc&limit=60", AUTH);
+export const adminMarketActive = () => req("market_items?select=id,t,seller,note,cat,price,phone,wa,thumb,at&status=eq.active&order=at.desc&limit=60", AUTH);
 
 export function addMarketItem(r) {
   return req("market_items", {
@@ -231,3 +231,5 @@ export function addMarketItem(r) {
 export const approveMarketItem = (id) => req("market_items?id=eq." + enc(id), { method: "PATCH", auth: true, body: { status: "active" } });
 export const rejectMarketItem = (id) => req("market_items?id=eq." + enc(id), { method: "PATCH", auth: true, body: { status: "rejected" } });
 export const deleteMarketItem = (id) => req("market_items?id=eq." + enc(id), { method: "DELETE", auth: true });
+// مسح كل إعلانات الديمو مرة واحدة (الإعلانات الحقيقية معناها cat فاضي، فمش بتتأثر).
+export const deleteDemoMarket = () => req("market_items?cat=eq.demo", { method: "DELETE", auth: true });
