@@ -64,7 +64,7 @@ function rxRow(n){
   '</div>';
 }
 function nw(n){const lbl={urgent:"عاجل",death:"وفيات",news:"خبر"}[n.type]||"خبر";
-  return '<article class="news"><span class="tag t-'+esc(n.type)+'">'+lbl+'</span><time>'+esc(ADMIN)+' · '+ago(n.at)+'</time><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p>'+rxRow(n)+'</article>'}
+  return '<article class="news" data-nid="'+esc(n.id)+'"><span class="tag t-'+esc(n.type)+'">'+lbl+'</span><time>'+esc(ADMIN)+' · '+ago(n.at)+'</time><h3>'+esc(n.t)+'</h3><p>'+esc(n.b)+'</p>'+rxRow(n)+'</article>'}
 const rxQ={};
 function rxSync(id,fn){const p=(rxQ[id]||Promise.resolve()).then(fn,fn);rxQ[id]=p.catch(()=>{});return p}
 let lastRx=0;
@@ -212,7 +212,7 @@ function renderToday() {
     ? '<div class="tdnext"><span>الصلاة الجاية</span><b>' + next.n + '</b><em>' + hhmm(next.at) + '</em><i>بعد ' + left(next.at, now) + '</i></div>'
     : '<div class="tdnext"><span>خلصت صلوات النهاردة</span><b>الفجر</b><em>' + hhmm(ps[0].at) + '</em><i>بعد ' + left(new Date(ps[0].at.getTime() + 864e5), now) + '</i></div>';
   const n = NEWS.slice().sort(byNew)[0];
-  const news = n ? '<a class="tdnews" href="#news"><span>آخر خبر</span><b>' + esc(n.t) + '</b></a>' : "";
+  const news = n ? '<a class="tdnews" href="#news"' + (n.id ? ' data-nid="' + esc(n.id) + '"' : '') + '><span>آخر خبر</span><b>' + esc(n.t) + '</b></a>' : "";
   box.innerHTML = '<div class="today"><div class="tdhead"><b>النهاردة</b><span>' + arDay(now) + ' · ' + PLACE.name + '</span></div>' +
     head + '<div class="tdtimes">' + list + '</div>' +
     '<div class="tdsep"></div>' + pricesHTML() + news + '</div>';
@@ -222,7 +222,7 @@ function renderHome(){
   renderToday();
   const u=NEWS.filter(n=>n.type=="urgent").sort(byNew)[0];
   const miss=DATA_MISSING&&!SERVICES.length?'<div class="alert" role="alert">ملف البيانات data.js مش متحمّل. اتأكد إنه مرفوع في نفس مكان index.html وباسم data.js بالظبط.</div>':"";
-  $("alert").innerHTML=miss+(u?'<div class="alert" role="alert">⚠️ '+esc(u.t)+'</div>':"");
+  $("alert").innerHTML=miss+(u?(u.id?'<a class="alert tap" href="#news" role="alert" data-nid="'+esc(u.id)+'">⚠️ '+esc(u.t)+'</a>':'<div class="alert" role="alert">⚠️ '+esc(u.t)+'</div>'):"");
   $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c[0]+'"><i style="background:'+c[2]+'22">'+c[1]+'</i>'+c[0]+'</button>').join("");
   $("hnews").innerHTML=NEWS.slice().sort(byNew).slice(0,2).map(nw).join("")||newsEmpty();
   $("emg").innerHTML=EMG.map(e=>'<a href="tel:'+e[1]+'">'+e[0]+'<b>'+e[1]+'</b></a>').join("");
@@ -382,6 +382,31 @@ setInterval(()=>{if(!document.hidden)renderToday()},60000);
 // أسعار اليوم: طلب صغير بعد أول رسم، عشان ما يبطّئش فتح التطبيق.
 setTimeout(loadPrices, 300);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadPrices() });
+
+// فتح خبر معيّن: بنروح للأخبار، نظهر كل الأنواع عشان الخبر يبقى موجود،
+// وبعدين ننزل عليه ونلمّع عليه شوية عشان العين تلاقيه.
+function openNews(id){
+  id = String(id || "");
+  if(!id) return;
+  if(st.nt){ st.nt = "" }
+  if(location.hash === "#news"){ route() } else { location.hash = "#news" }
+  setTimeout(() => {
+    const el = document.querySelector('#nlist [data-nid="' + id.replace(/"/g, "") + '"]');
+    if(!el) return;
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 2400);
+  }, 140);
+}
+// أي حاجة على الشاشة شايلة data-nid بتفتح الخبر بتاعها (البانر الأحمر، آخر خبر…)
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-nid]");
+  if(!t) return;
+  // كارت الخبر نفسه: الزراير اللي جواه (إعجاب/قلب) متفتحش حاجة
+  if(t.tagName === "ARTICLE" && e.target.closest("button, a")) return;
+  e.preventDefault();
+  openNews(t.getAttribute("data-nid"));
+});
 
 // زرار + في الشريط السفلي: بيسأل الأول تحب تضيف إيه (خبر / نشاط / سوق)
 // وكل اختيار بيفتح نفس الفورم الموجود أصلاً، مفيش فورم جديد.
