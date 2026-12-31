@@ -383,4 +383,31 @@ setInterval(()=>{if(!document.hidden)renderToday()},60000);
 setTimeout(loadPrices, 300);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) loadPrices() });
 
+// زرار + في الشريط السفلي: بيسأل الأول تحب تضيف إيه (خبر / نشاط / سوق)
+// وكل اختيار بيفتح نفس الفورم الموجود أصلاً، مفيش فورم جديد.
+const addSheet = $("addsheet");
+function openAdd(){ if(addSheet) addSheet.hidden = false }
+function closeAdd(){ if(addSheet) addSheet.hidden = true }
+const fabBtn = $("fabadd");
+if(fabBtn) fabBtn.addEventListener("click", openAdd);
+if(addSheet){
+  addSheet.addEventListener("click", e => { if(e.target === addSheet) closeAdd() });
+  const ac = $("addclose"); if(ac) ac.addEventListener("click", closeAdd);
+  document.addEventListener("keydown", e => { if(e.key === "Escape" && !addSheet.hidden) closeAdd() });
+  addSheet.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => {
+    const k = b.getAttribute("data-add");
+    closeAdd();
+    if(k === "service"){ if(location.hash === "#add"){ route() } else { location.hash = "#add" } return }
+    if(k === "news"){
+      if(location.hash === "#news"){ route() } else { location.hash = "#news" }
+      setTimeout(() => { const d = document.querySelector("#v-news details.newsbox"); if(d){ d.open = true; d.scrollIntoView({behavior:"smooth",block:"start"}) } }, 80);
+      return;
+    }
+    if(k === "market"){
+      if(location.hash === "#market"){ route() } else { location.hash = "#market" }
+      setTimeout(() => { const f = $("mkf"), a = $("mkadd"); if(f && f.hidden && a) a.click() }, 80);
+    }
+  }));
+}
+
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){navigator.serviceWorker.register("sw.js").catch(()=>{})}

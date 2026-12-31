@@ -18,7 +18,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=33">
+<link rel="stylesheet" href="css/style.css?v=34">
 <script defer src="js/theme.js?v=21"></script>
 <script defer src="js/ga.js?v=1"></script>
 </head>
@@ -116,16 +116,27 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
     <button class="go" id="iclose" type="button" style="width:100%">تمام</button>
   </div>
 </div>
+<div id="addsheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="addsheetT">
+  <div class="sheetbox">
+    <h3 id="addsheetT">تحب تضيف إيه؟</h3>
+    <div class="addopts">
+      <button type="button" class="addopt" data-add="news"><span aria-hidden="true">📰</span><span class="addtxt"><b>أضف خبر</b><small>خبر للقرية، يظهر في الأخبار بعد مراجعة الأدمن</small></span></button>
+      <button type="button" class="addopt" data-add="service"><span aria-hidden="true">🏪</span><span class="addtxt"><b>أضف نشاط</b><small>دكتور، صيدلية، حرفي، أو أي خدمة في القرية</small></span></button>
+      <button type="button" class="addopt" data-add="market"><span aria-hidden="true">🛒</span><span class="addtxt"><b>أضف في السوق</b><small>حاجة للبيع بصورة وسعر ورقم تليفون</small></span></button>
+    </div>
+    <button class="go" id="addclose" type="button" style="width:100%">إلغاء</button>
+  </div>
+</div>
 <nav>
   <a href="#home" data-v="home"><span>🏠</span>الرئيسية</a>
   <a href="#explore" data-v="explore"><span>🧭</span>استكشف</a>
-  <a href="#add" class="fab" aria-label="ضيف منشأتك">+</a>
+  <button type="button" class="fab" id="fabadd" aria-label="أضف" aria-haspopup="dialog">+</button>
   <a href="#market" data-v="market"><span>🛒</span>سوق</a>
   <a href="#news" data-v="news"><span>📰</span>الأخبار</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
-<script type="module" src="js/app.js?v=35"></script>
+<script type="module" src="js/app.js?v=36"></script>
 <script type="module" src="js/market.js?v=4"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
