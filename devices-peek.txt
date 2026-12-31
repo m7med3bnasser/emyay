@@ -1,0 +1,35 @@
+TOTAL=114
+NEW_SINCE_2026-12-30T12:00Z=44
+---- newest 15
+2026-12-31T10:16:48.972Z | android | ar-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T10:10:31.407Z | android | en-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T10:09:14.887Z | android | ar-AE | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T09:59:53.579Z | ios | en-GB | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-31T09:52:17.477Z | android | ar-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T09:50:54.722Z | ios | en-GB | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-31T09:41:53.824Z | android | ar-AE | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T09:39:52.047Z | android | en-US | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T09:37:03.054Z | android | ar-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T09:36:56.371Z | android | ar-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T09:16:05.846Z | android | ar-AE | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T08:59:35.895Z | android | ar-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T06:13:42.306Z | android | ar-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T05:32:07.322Z | android | ar-AE | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+2026-12-31T03:48:43.080Z | android | ar-EG | Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gec
+---- ios devices
+2026-12-31T09:59:53.579Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-31T09:50:54.722Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-30T17:49:59.598Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-30T13:37:15.730Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-28T21:35:59.209Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-25T20:57:05.652Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-25T10:33:05.646Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-25T10:30:24.398Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-25T01:20:31.520Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-24T23:09:58.832Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-24T22:23:46.054Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-24T19:33:09.420Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+2026-12-24T01:30:35.755Z | ios | Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605
+---- admin tagged
+---- next page token
+none
