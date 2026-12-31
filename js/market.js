@@ -208,4 +208,8 @@ document.addEventListener("emyay:view", e => {
 });
 window.addEventListener("online", () => { if (!$("v-market").hidden) load(true) });
 
-if ($("v-market")) { wire(); render(); }
+if ($("v-market")) {
+  wire(); render();
+  // لو التطبيق اتفتح على لينك السوق على طول، الحدث بيكون عدّى قبل ما الملف يتحمّل.
+  if ((location.hash || "").slice(1) === "market") load(false);
+}
