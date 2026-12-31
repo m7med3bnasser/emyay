@@ -5,7 +5,7 @@
 **Live:** https://emyay-app.vercel.app
 **Install page (for people arriving from Facebook):** https://emyay-app.vercel.app/join.html
 
-The idea is simple: every shop, workshop, clinic, workshop and tradesman in the village in one place, with a phone number you can tap. Instead of asking around in group chats, you open the app, search, and call.
+The idea is simple: every shop, clinic, workshop and tradesman in the village in one place, with a phone number you can tap. Instead of asking around in group chats, you open the app, search, and call.
 
 ## What it does
 
