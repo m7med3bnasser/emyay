@@ -70,6 +70,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
       <button class="chip" data-tab="req" aria-pressed="true">📥 الطلبات <span id="rc"></span></button>
       <button class="chip" data-tab="news" aria-pressed="false">📰 الأخبار</button>
       <button class="chip" data-tab="nreq" aria-pressed="false">📨 أخبار مقترحة <span id="nrc"></span></button>
+      <button class="chip" data-tab="market" aria-pressed="false">🛒 السوق <span id="mkc"></span></button>
       <button class="chip" data-tab="svc" aria-pressed="false">🏪 الأنشطة</button>
       <button class="chip" data-tab="data" aria-pressed="false">🗄️ البيانات</button>
     </div>
@@ -90,6 +91,8 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
       <h2>الأخبار المنشورة</h2>
       <div id="newsl"></div>
     </div>
+
+    <div id="t-market" hidden><div id="mktl"></div></div>
 
     <div id="t-svc" hidden>
       <form id="sf" hidden>
@@ -129,7 +132,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 </main>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
-<script type="module" src="js/admin.js?v=28"></script>
+<script type="module" src="js/admin.js?v=29"></script>
 <script>
 /* يظهر رسالة بس لو الصفحة وقعت فعلاً (خطأ في تحميل ملف أو خطأ في التشغيل)،
    أو لو عدّت 25 ثانية ومفيش أي قسم ظاهر. مش مجرد تحميل بطيء. */

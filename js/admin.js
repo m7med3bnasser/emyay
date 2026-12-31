@@ -15,7 +15,7 @@ const norm = s => String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").r
 document.querySelectorAll("select.cats").forEach(s => s.innerHTML = CATS.map(c => "<option>"+c[0]+"</option>").join(""));
 
 // حالة الصفحة: تتعرّف قبل أي استدعاء، عشان مفيش قراءة لمتغير لسه ما اتعملش.
-let f = null, pollTimer = null, services = [], news = [], reqs = [], newsReqs = [];
+let f = null, pollTimer = null, services = [], news = [], reqs = [], newsReqs = [], mkPend = [], mkAct = [];
 let liveOn = false;
 function startLive(){ if (liveOn || document.hidden) return; listen(); liveOn = true; }
 function stopLive(){ if(!liveOn) return; if (pollTimer) { clearInterval(pollTimer); pollTimer = null } liveOn=false; }
@@ -144,12 +144,14 @@ $("lf").addEventListener("submit", async e => {
 // بنقرأ من Supabase كل 20 ثانية وطول ما اللوحة مفتوحة (بيتوقف لما التاب يتخفي).
 async function refresh() {
   try {
-    const [r, n, ns, sv] = await Promise.all([SB.adminRequests(), SB.adminNews(), SB.adminNewsRequests(), SB.adminServices()]);
+    const [r, n, ns, sv, mp, ma] = await Promise.all([SB.adminRequests(), SB.adminNews(), SB.adminNewsRequests(), SB.adminServices(), SB.adminMarketPending(), SB.adminMarketActive()]);
     reqs = (r || []).sort((a, b) => ms(b.at) - ms(a.at));
     news = n || [];
     newsReqs = (ns || []).sort((a, b) => ms(b.at) - ms(a.at));
     services = (sv || []).sort((a, b) => (a.ord || 0) - (b.ord || 0));
-    renderReqs(); renderNreqs(); renderNews(); renderSvcs();
+    mkPend = (mp || []).sort((a, b) => ms(b.at) - ms(a.at));
+    mkAct = (ma || []).sort((a, b) => ms(b.at) - ms(a.at));
+    renderReqs(); renderNreqs(); renderNews(); renderSvcs(); renderMkt();
     const si = $("seedinfo");
     if (si) si.textContent = "في قاعدة البيانات: " + services.length + " نشاط · في data.js: " + (window.SERVICES || []).length;
   } catch (e) {
@@ -165,7 +167,7 @@ function listen() {
 
 // عدّاد الطلبات المستنية: في الهيدر وفي عنوان التاب.
 function updateBadge() {
-  const n = (reqs ? reqs.length : 0) + (newsReqs ? newsReqs.length : 0);
+  const n = (reqs ? reqs.length : 0) + (newsReqs ? newsReqs.length : 0) + (mkPend ? mkPend.length : 0);
   const b = $("pbadge");
   if (b) { b.textContent = n > 99 ? "99+" : String(n); b.hidden = n === 0; }
   document.title = (n > 0 ? "(" + n + ") " : "") + "لوحة الأدمن — خدمات امياي";
@@ -255,7 +257,7 @@ async function rejectNews(id) {
 // ---------- إشعار فوري ----------
 // بيحط الخبر في طابور pushQueue زي الأول، وبعدين بينادي دالة Supabase اللي بتشغّل
 // الوركر على طول — يعني الإشعار بيمشي في نفس لحظة الموافقة مش بعد ٥ دقايق.
-async function pushNews(title, body, newsId) {
+async function pushNews(title, body, newsId, tag) {
   if (!f) return false;
   const { addDoc, collection, serverTimestamp } = f.fs;
   let queued = false;
@@ -264,7 +266,7 @@ async function pushNews(title, body, newsId) {
       title: String(title || "").trim().slice(0, 120),
       body: String(body || "").trim().slice(0, 300),
       newsId: newsId || "",
-      tag: "news-" + (newsId || Date.now()),
+      tag: tag || ("news-" + (newsId || Date.now())),
       status: "pending",
       at: serverTimestamp()
     });
@@ -301,6 +303,31 @@ $("nf").addEventListener("submit", async e => {
   }
   catch (err) { console.error(err); toast("مشكلة في النشر: " + ((err && err.message) || err)) }
 });
+
+// ---------- سوق القرية ----------
+// كل إعلان بيقف هنا لحد ما الأدمن يقبله أو يرفضه. القبول بينشر الإعلان في التطبيق
+// وبيبعت إشعار للناس اللي مفعّلينه.
+function renderMkt() {
+  const c = $("mkc"); if (c) c.textContent = mkPend.length ? "(" + mkPend.length + ")" : "";
+  const box = $("mktl"); if (!box) return;
+  const row = (it, pending) => '<div class="adm">' +
+    (it.thumb ? '<img src="' + it.thumb + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:8px">' : '<p class="muted">من غير صورة</p>') +
+    '<h3>' + esc(it.t) + ' <b style="color:var(--br)">' + Number(it.price || 0).toLocaleString("en-EG") + ' جنيه</b></h3>' +
+    '<p>📞 ' + esc(it.phone) + '</p>' +
+    '<p class="muted">' + fmt(it.at) + '</p>' +
+    '<div class="btns">' + (pending
+      ? '<button class="btn pri" data-act="approve-mkt" data-id="' + it.id + '">✔ قبول ونشر</button><button class="btn red" data-act="reject-mkt" data-id="' + it.id + '">✖ رفض</button>'
+      : '<button class="btn red" data-act="del-mkt" data-id="' + it.id + '">حذف</button>') +
+    '</div></div>';
+  box.innerHTML = '<h2>مستنية الموافقة</h2>' + (mkPend.map(x => row(x, true)).join("") || '<div class="empty">مفيش إعلانات مستنية 🎉</div>') +
+    '<h2>المنشورة في السوق</h2>' + (mkAct.map(x => row(x, false)).join("") || '<div class="empty">مفيش إعلانات منشورة.</div>');
+}
+async function approveMkt(id) {
+  const it = mkPend.find(x => x.id === id); if (!it) return;
+  await SB.approveMarketItem(id);
+  const ok = await pushNews(it.t, "سوق القرية: " + it.t + " — " + Number(it.price || 0).toLocaleString("en-EG") + " جنيه", "", "market-" + id);
+  toast(ok ? "اتنشر في السوق ✅ والإشعار اتبعت" : "اتنشر في السوق ✅");
+}
 
 // ---------- Services ----------
 let sq = "";
@@ -371,6 +398,9 @@ document.addEventListener("click", async e => {
       case "reject-news": if (confirm("رفض الخبر؟")) await rejectNews(id); break;
       case "del-news": if (confirm("حذف الخبر؟")) await SB.deleteNews(id); break;
       case "del-svc": if (confirm("حذف النشاط نهائيًا؟")) await SB.deleteService(id); break;
+      case "approve-mkt": b.disabled = true; await approveMkt(id); break;
+      case "reject-mkt": if (confirm("رفض الإعلان؟")) { await SB.rejectMarketItem(id); toast("اترفض") } break;
+      case "del-mkt": if (confirm("حذف الإعلان نهائيًا؟")) { await SB.deleteMarketItem(id); toast("اتحذف") } break;
       case "toggle-away": { const s = services.find(x => x.id === id); if (s) await SB.saveService(id, { ...s, away: !s.away }); break }
       case "edit": openEdit(services.find(x => x.id === id)); break;
       case "new-svc": openEdit(null); break;
@@ -378,6 +408,6 @@ document.addEventListener("click", async e => {
       case "seed": b.disabled = true; await seed(); b.disabled = false; break;
       case "backup": backup(); break;
     }
-    if (["approve", "reject", "approve-news", "reject-news", "del-news", "del-svc", "toggle-away"].includes(b.dataset.act)) await refresh();
+    if (["approve", "reject", "approve-news", "reject-news", "del-news", "del-svc", "toggle-away", "approve-mkt", "reject-mkt", "del-mkt"].includes(b.dataset.act)) await refresh();
   } catch (err) { console.error(err); toast("حصلت مشكلة: " + (err.code || err.message)); b.disabled = false }
 });

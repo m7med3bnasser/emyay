@@ -2,7 +2,7 @@
 // بيحمّل الوسم وبيبعت أحداث للشاشات والأفعال المهمة (بحث، أقسام، اتصال/واتساب، مفضلة، تفاعل أخبار، إرسال طلب).
 (function () {
   var ID = (document.currentScript && document.currentScript.getAttribute("data-ga")) || "G-XEXV5NQ7FV";
-  var VIEWS = { home: "الرئيسية", explore: "استكشف", news: "الأخبار", add: "إضافة منشأة" };
+  var VIEWS = { home: "الرئيسية", explore: "استكشف", news: "الأخبار", add: "إضافة منشأة", market: "السوق" };
 
   var s = document.createElement("script");
   s.async = true;
@@ -114,7 +114,8 @@
       if (!m || m === seen) return;
       seen = m;
       if (m.indexOf("✅") === -1) return;
-      if (m.indexOf("طلبك") > -1) ev("business_request", {});
+      if (m.indexOf("إعلانك") > -1) ev("market_post", {});
+      else if (m.indexOf("طلبك") > -1) ev("business_request", {});
       else if (m.indexOf("خبرك") > -1) ev("news_request", {});
     }).observe(toastEl, { childList: true, characterData: true, subtree: true });
   }

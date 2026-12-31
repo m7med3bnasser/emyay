@@ -49,12 +49,12 @@ input,select,textarea{font-size:16px}
 .hp{position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;clip-path:inset(50%);border:0;padding:0;margin:0}
 .go{background:var(--br);color:var(--bi);border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
-nav{position:fixed;bottom:0;inset-inline:0;max-width:560px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;z-index:5;height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(15,76,69,.18)}
+nav{position:fixed;bottom:0;inset-inline:0;max-width:560px;margin-inline:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;z-index:5;height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-radius:22px 22px 0 0;box-shadow:0 -6px 18px rgba(15,76,69,.18)}
 nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--sf);border-top:1px solid rgba(15,76,69,.55);border-radius:22px 22px 0 0;pointer-events:none}
 nav a{flex:1;text-align:center;padding:8px 4px;font-size:.75rem;font-weight:600;color:var(--mut);text-decoration:none}
 nav a span{display:block;font-size:1.3rem}nav a.on{color:var(--br)}
 nav a.fab{width:var(--fab);height:var(--fab);justify-self:center;align-self:center;position:relative;z-index:1;transform:translateY(-28px);padding:0;border-radius:50%;background:var(--br);color:var(--bi);display:grid;place-items:center;font-size:1.5rem;line-height:1;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}
-nav::after{content:"";position:absolute;top:-27px;left:calc(37.5% - 33px);width:66px;height:66px;border-radius:50%;background:var(--sf);border:1px solid rgba(15,76,69,.55);clip-path:inset(0 0 37px 0);z-index:0;pointer-events:none}
+nav::after{content:"";position:absolute;top:-27px;left:calc(50% - 33px);width:66px;height:66px;border-radius:50%;background:var(--sf);border:1px solid rgba(15,76,69,.55);clip-path:inset(0 0 37px 0);z-index:0;pointer-events:none}
 .toast{position:fixed;bottom:100px;inset-inline:16px;max-width:520px;margin-inline:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
 .toast.on{opacity:1}[hidden]{display:none!important}
 /* --- added: sync badge, admin panel --- */
@@ -146,3 +146,13 @@ html,body{max-width:100%;overflow-x:hidden}
 .tdnews{display:block;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .tdnews span{display:block;font-size:.72rem;color:var(--mut)}
 .tdnews b{font-size:.9rem}
+
+/* --- سوق القرية --- */
+.mkcard{display:block;padding:0;overflow:hidden;border-inline-start:5px solid var(--sun)}
+.mkimg{display:block;width:100%;height:170px;object-fit:cover;background:var(--chip)}
+.mkbody{padding:12px 14px 14px}
+.mkbody h3{margin:0;font-size:1rem}
+.mkprice{color:var(--br);font-weight:800;white-space:nowrap;font-size:1rem}
+.mkago{display:block;font-size:.75rem;color:var(--mut);margin:2px 0 8px}
+.mkcard .acts{margin-top:0}
+#mkprev{max-height:220px;object-fit:contain;background:var(--chip)}

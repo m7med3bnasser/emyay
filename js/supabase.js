@@ -203,3 +203,30 @@ export async function triggerPushNow() {
     return res.ok;
   } catch (e) { return false }
 }
+
+// ---------- سوق القرية ----------
+// القراءة عامة للإعلانات الموافق عليها بس (سياسة mi_read)، والإعلان الجديد بيتحفظ
+// بحالة pending (سياسة mi_insert)، والموافقة/الرفض/الحذف للأدمن بس (is_admin()).
+export const listMarket = () => req("market_items?select=id,t,price,phone,wa,thumb,at&status=eq.active&order=at.desc&limit=60");
+export const adminMarketPending = () => req("market_items?select=id,t,price,phone,wa,thumb,at&status=eq.pending&order=at.desc&limit=60", AUTH);
+export const adminMarketActive = () => req("market_items?select=id,t,price,phone,wa,thumb,at&status=eq.active&order=at.desc&limit=60", AUTH);
+
+export function addMarketItem(r) {
+  return req("market_items", {
+    method: "POST", prefer: "return=minimal",
+    body: [{
+      t: String(r.t || "").trim().slice(0, 60),
+      price: Number(r.price) || 0,
+      phone: String(r.phone || "").replace(/[^0-9+]/g, ""),
+      wa: String(r.wa || r.phone || "").replace(/[^0-9+]/g, ""),
+      note: "", cat: "", img: "",
+      thumb: String(r.thumb || ""),
+      device: String(r.device || "").slice(0, 64),
+      status: "pending",
+      at: nowIso()
+    }]
+  });
+}
+export const approveMarketItem = (id) => req("market_items?id=eq." + enc(id), { method: "PATCH", auth: true, body: { status: "active" } });
+export const rejectMarketItem = (id) => req("market_items?id=eq." + enc(id), { method: "PATCH", auth: true, body: { status: "rejected" } });
+export const deleteMarketItem = (id) => req("market_items?id=eq." + enc(id), { method: "DELETE", auth: true });

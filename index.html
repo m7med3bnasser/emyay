@@ -18,7 +18,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=29">
+<link rel="stylesheet" href="css/style.css?v=30">
 <script defer src="js/theme.js?v=21"></script>
 <script defer src="js/ga.js?v=1"></script>
 </head>
@@ -76,6 +76,26 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
     <button class="go" type="submit">أرسل للمراجعة</button>
   </form>
 </section>
+<section id="v-market" hidden>
+  <h2>سوق القرية</h2>
+  <p class="muted" style="margin:0 0 10px">بيع واشتري حاجة جديدة أو مستعملة. كل إعلان بيظهر بعد مراجعة الأدمن، والمشتري بيكلّم صاحب الحاجة على طول.</p>
+  <button id="mkadd" class="btn pri" type="button" style="width:100%;margin:0 0 10px">+ اعرض حاجة للبيع</button>
+  <form id="mkf" hidden>
+    <h3 style="margin:0">إعلان جديد</h3>
+    <label>صورة الحاجة<input name="photo" type="file" accept="image/*" required></label>
+    <img id="mkprev" alt="" hidden style="max-width:100%;border-radius:12px">
+    <label>اسم الحاجة<input name="t" required maxlength="60" placeholder="مثال: تلاجة استعمال"></label>
+    <label>السعر بالجنيه<input name="price" required inputmode="numeric" placeholder="1500"></label>
+    <label>رقم الموبايل<input name="phone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,14}" autocomplete="tel"></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" required> أوافق إن اسم الحاجة ورقمي يظهروا في السوق</label>
+    <button class="go" type="submit">أرسل الإعلان للمراجعة</button>
+    <p class="muted" style="margin:0">الإعلان هيظهر بعد موافقة الأدمن. الصورة بتتصغّر على الموبايل قبل الإرسال عشان تطلع بسرعة على النت الضعيف.</p>
+  </form>
+  <label class="search" style="margin:10px 0"><span aria-hidden="true">🔎</span><input id="mkq" type="search" placeholder="بتدور على إيه؟" aria-label="بحث في السوق"></label>
+  <div id="mklist"></div>
+  <a class="cta" id="mkadmin" href="https://wa.me/201211556757" target="_blank" rel="noopener"><span aria-hidden="true" style="font-size:1.5rem">💬</span><div><b>تواصل مع الأدمن</b><span>لو في مشكلة في إعلانك أو حد أساء استخدام السوق</span></div></a>
+</section>
 </main>
 <div id="isheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="isheetT">
   <div class="sheetbox">
@@ -92,11 +112,13 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
   <a href="#home" data-v="home"><span>🏠</span>الرئيسية</a>
   <a href="#explore" data-v="explore"><span>🧭</span>استكشف</a>
   <a href="#add" class="fab" aria-label="ضيف منشأتك">+</a>
+  <a href="#market" data-v="market"><span>🛒</span>سوق</a>
   <a href="#news" data-v="news"><span>📰</span>الأخبار</a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
-<script type="module" src="js/app.js?v=32"></script>
+<script type="module" src="js/app.js?v=33"></script>
+<script type="module" src="js/market.js?v=1"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="emyay-updated"&&d.v){var k="emyayReload-"+d.v;try{if(sessionStorage.getItem(k)!=="1"){sessionStorage.setItem(k,"1");location.reload()}}catch(x){}}})}if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>

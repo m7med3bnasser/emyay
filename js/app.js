@@ -241,12 +241,15 @@ function renderNews(){
   $("nlist").innerHTML=list.map(nw).join("")||(NEWS.length?'<div class="empty">مفيش أخبار في القسم ده دلوقتي.</div>':newsEmpty());
 }
 let view="home";
-function route(){let v=(location.hash||"#home").slice(1);if(!["home","explore","news","add"].includes(v))v="home";view=v;
-  ["home","explore","news","add"].forEach(x=>{$("v-"+x).hidden=x!=v});
+const VIEWS=["home","explore","news","add","market"];
+function route(){let v=(location.hash||"#home").slice(1);if(!VIEWS.includes(v))v="home";view=v;
+  VIEWS.forEach(x=>{$("v-"+x).hidden=x!=v});
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v==v));
   if(v=="explore")renderExplore();if(v=="news")renderNews();
   const hr=$("hres"); if(hr && v!="home") hr.hidden=true;
-  window.scrollTo(0,0)}
+  window.scrollTo(0,0);
+  // شاشة السوق بتقرأ إعلاناتها بنفسها لما تفتح (js/market.js)
+  try{document.dispatchEvent(new CustomEvent("emyay:view",{detail:v}))}catch(e){}}
 function rerender(){renderHome();if(view=="explore")renderExplore();if(view=="news")renderNews()}
 window.addEventListener("hashchange",route);
 
@@ -310,8 +313,8 @@ async function refreshAdminBadge(){
     const ok=await DB.isAdmin(u.uid);
     if(!ok){a.hidden=true;return}
     a.hidden=false;
-    const res=await Promise.all([DB.adminRequests(),DB.adminNewsRequests()]);
-    const n=(res[0]?res[0].length:0)+(res[1]?res[1].length:0);
+    const res=await Promise.all([DB.adminRequests(),DB.adminNewsRequests(),DB.adminMarketPending()]);
+    const n=(res[0]?res[0].length:0)+(res[1]?res[1].length:0)+(res[2]?res[2].length:0);
     b.textContent=n>99?"99+":String(n);
     b.hidden=n===0;
   }catch(e){console.warn("admin badge",e)}

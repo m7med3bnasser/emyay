@@ -1,11 +1,11 @@
 // sw-core.js — الغلاف اللي بيشتغل أوفلاين.
 // متحمّل من sw.js ومن firebase-messaging-sw.js، عشان أي واحد فيهم يبقى مسيطر
 // الصفحة تفضل شغالة من غير نت.
-const C = "emyay-v36";
+const C = "emyay-v37";
 const SHELL = ["./", "./index.html", "./admin.html", "./data.js", "./manifest.webmanifest",
   "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png",
   "./css/style.css", "./js/app.js", "./js/theme.js", "./js/cats.js", "./js/firebase.js", "./js/supabase.js",
-  "./js/config.js", "./js/ga.js", "./js/admin.js", "./js/install.js", "./js/notify.js",
+  "./js/config.js", "./js/ga.js", "./js/admin.js", "./js/install.js", "./js/notify.js", "./js/market.js",
   "./vendor/firebase/firebase-app.js", "./vendor/firebase/firebase-auth.js",
   "./vendor/firebase/firebase-firestore.js", "./vendor/firebase/firebase-messaging.js"];
 const CACHE_HOSTS = [self.location.host, "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
