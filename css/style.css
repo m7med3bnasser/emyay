@@ -158,3 +158,4 @@ html,body{max-width:100%;overflow-x:hidden}
 .mkago{display:block;font-size:.75rem;color:var(--mut);margin:2px 0 8px}
 .mkcard .acts{margin-top:0}
 #mkprev{max-height:220px;object-fit:contain;background:var(--chip)}
+.mknotify{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;margin:8px 0 0;color:var(--mut)}

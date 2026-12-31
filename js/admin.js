@@ -317,6 +317,7 @@ function renderMkt() {
     (it.note ? '<p>' + esc(it.note) + '</p>' : '') +
     '<p>📞 ' + esc(it.phone) + '</p>' +
     '<p class="muted">' + fmt(it.at) + '</p>' +
+    (pending ? '<label class="mknotify"><input type="checkbox" data-notify="' + it.id + '"> 🔔 بلّغ الناس بإشعار لما تقبله</label>' : '') +
     '<div class="btns">' + (pending
       ? '<button class="btn pri" data-act="approve-mkt" data-id="' + it.id + '">✔ قبول ونشر</button><button class="btn red" data-act="reject-mkt" data-id="' + it.id + '">✖ رفض</button>'
       : '<button class="btn red" data-act="del-mkt" data-id="' + it.id + '">حذف</button>') +
@@ -324,11 +325,15 @@ function renderMkt() {
   box.innerHTML = '<h2>مستنية الموافقة</h2>' + (mkPend.map(x => row(x, true)).join("") || '<div class="empty">مفيش إعلانات مستنية 🎉</div>') +
     '<h2>المنشورة في السوق</h2>' + (mkAct.map(x => row(x, false)).join("") || '<div class="empty">مفيش إعلانات منشورة.</div>');
 }
+// الإشعار اختياري: الأدمن بيعلّم على «بلّغ الناس» قبل ما يقبل، ولو ما علّمش مفيش إشعار.
 async function approveMkt(id) {
   const it = mkPend.find(x => x.id === id); if (!it) return;
+  const box = document.querySelector('[data-notify="' + id + '"]');
+  const notify = !!(box && box.checked);
   await SB.approveMarketItem(id);
+  if (!notify) { toast("اتنشر في السوق ✅ (من غير إشعار)"); return }
   const ok = await pushNews(it.t, "سوق القرية: " + it.t + " — " + Number(it.price || 0).toLocaleString("en-EG") + " جنيه", "", "market-" + id);
-  toast(ok ? "اتنشر في السوق ✅ والإشعار اتبعت" : "اتنشر في السوق ✅");
+  toast(ok ? "اتنشر في السوق ✅ والإشعار اتبعت" : "اتنشر في السوق ✅ بس الإشعار ما اتسجلش");
 }
 
 // ---------- Services ----------
