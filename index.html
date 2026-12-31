@@ -18,7 +18,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/style.css?v=32">
 <script defer src="js/theme.js?v=21"></script>
 <script defer src="js/ga.js?v=1"></script>
 </head>
@@ -86,6 +86,8 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
     <img id="mkprev" alt="" hidden style="max-width:100%;border-radius:12px">
     <label>اسم الحاجة<input name="t" required maxlength="60" placeholder="مثال: تلاجة استعمال"></label>
     <label>السعر بالجنيه<input name="price" required inputmode="numeric" placeholder="1500"></label>
+    <label>اسم صاحب الحاجة<input name="seller" required maxlength="40" autocomplete="name" placeholder="اسمك اللي الناس هتشوفه"></label>
+    <label>تفاصيل الحاجة (اختياري)<textarea name="note" rows="2" maxlength="200" placeholder="الحالة، المقاس، سبب البيع…"></textarea></label>
     <label>رقم الموبايل<input name="phone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,14}" autocomplete="tel"></label>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" required> أوافق إن اسم الحاجة ورقمي يظهروا في السوق</label>
@@ -118,7 +120,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
 <script type="module" src="js/app.js?v=33"></script>
-<script type="module" src="js/market.js?v=1"></script>
+<script type="module" src="js/market.js?v=3"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="emyay-updated"&&d.v){var k="emyayReload-"+d.v;try{if(sessionStorage.getItem(k)!=="1"){sessionStorage.setItem(k,"1");location.reload()}}catch(x){}}})}if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>

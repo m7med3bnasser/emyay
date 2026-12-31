@@ -153,6 +153,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .mkbody{padding:12px 14px 14px}
 .mkbody h3{margin:0;font-size:1rem}
 .mkprice{color:var(--br);font-weight:800;white-space:nowrap;font-size:1rem}
+.mkowner{margin:2px 0 2px;font-size:.85rem;color:var(--mut)}
+.mknote{margin:0 0 8px;font-size:.86rem;color:var(--mut);white-space:pre-line}
 .mkago{display:block;font-size:.75rem;color:var(--mut);margin:2px 0 8px}
 .mkcard .acts{margin-top:0}
 #mkprev{max-height:220px;object-fit:contain;background:var(--chip)}

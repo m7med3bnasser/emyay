@@ -313,6 +313,8 @@ function renderMkt() {
   const row = (it, pending) => '<div class="adm">' +
     (it.thumb ? '<img src="' + it.thumb + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:8px">' : '<p class="muted">من غير صورة</p>') +
     '<h3>' + esc(it.t) + ' <b style="color:var(--br)">' + Number(it.price || 0).toLocaleString("en-EG") + ' جنيه</b></h3>' +
+    '<p>👤 صاحب الحاجة: <b>' + (it.seller ? esc(it.seller) : 'مش مكتوب') + '</b></p>' +
+    (it.note ? '<p>' + esc(it.note) + '</p>' : '') +
     '<p>📞 ' + esc(it.phone) + '</p>' +
     '<p class="muted">' + fmt(it.at) + '</p>' +
     '<div class="btns">' + (pending

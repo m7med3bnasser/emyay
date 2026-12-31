@@ -51,6 +51,8 @@ function card(it) {
   return '<article class="card mkcard">' +
     (it.thumb ? '<img class="mkimg" src="' + esc(it.thumb) + '" alt="' + esc(it.t) + '" loading="lazy" decoding="async">' : '') +
     '<div class="mkbody"><div class="row"><h3>' + esc(it.t) + '</h3><b class="mkprice">' + money(it.price) + '</b></div>' +
+    (it.seller ? '<p class="mkowner">👤 ' + esc(it.seller) + '</p>' : '') +
+    (it.note ? '<p class="mknote">' + esc(it.note) + '</p>' : '') +
     (it.at ? '<time class="mkago">' + ago(it.at) + '</time>' : '') +
     '<div class="acts">' +
       (ph ? '<a class="call" href="tel:' + esc(ph) + '">📞 اتصل</a>' : '') +
@@ -171,10 +173,13 @@ function wire() {
     const btn = fm.querySelector('button[type="submit"]');
     const f = file && file.files && file.files[0];
     const t = String(d.get("t") || "").trim().slice(0, 60);
+    const seller = String(d.get("seller") || "").trim().slice(0, 40);
+    const note = String(d.get("note") || "").trim().slice(0, 200);
     const price = parsePrice(d.get("price"));
     const phone = String(d.get("phone") || "").replace(/[^\d+]/g, "");
     if (!f) return toast("اختار صورة للحاجة الأول");
     if (t.length < 2) return toast("اكتب اسم الحاجة");
+    if (seller.length < 2) return toast("اكتب اسم صاحب الحاجة");
     if (!price) return toast("اكتب السعر بالأرقام");
     if (!/^(\+?20)?0?1[0125]\d{8}$/.test(phone) && !/^0\d{8,10}$/.test(phone)) return toast("رقم الموبايل مش مظبوط");
 
@@ -184,7 +189,7 @@ function wire() {
       btn.textContent = "بنجهّز الصورة…";
       const thumb = await shrink(f);
       btn.textContent = "بنرفع الإعلان…";
-      await DB.addMarketItem({ t, price, phone, wa: phone, thumb, device: DEVICE });
+      await DB.addMarketItem({ t, seller, note, price, phone, wa: phone, thumb, device: DEVICE });
       fm.reset();
       if (prev) { prev.hidden = true; prev.removeAttribute("src") }
       fm.hidden = true;
