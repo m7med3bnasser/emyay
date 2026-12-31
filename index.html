@@ -18,7 +18,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/style.css?v=32">
+<link rel="stylesheet" href="css/style.css?v=33">
 <script defer src="js/theme.js?v=21"></script>
 <script defer src="js/ga.js?v=1"></script>
 </head>
@@ -82,7 +82,13 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
   <button id="mkadd" class="btn pri" type="button" style="width:100%;margin:0 0 10px">+ اعرض حاجة للبيع</button>
   <form id="mkf" hidden>
     <h3 style="margin:0">إعلان جديد</h3>
-    <label>صورة الحاجة<input name="photo" type="file" accept="image/*" required></label>
+    <label>صورة الحاجة
+      <span class="mkpick">
+        <span class="mkpickico" aria-hidden="true">📷</span>
+        <span class="mkpicktxt"><b id="mkpickt">اختار صورة</b><small id="mkpickn">صوّر الحاجة بالموبايل أو اختار صورة من المعرض</small></span>
+      </span>
+      <input class="mkfile" name="photo" id="mkfile" type="file" accept="image/*" required>
+    </label>
     <img id="mkprev" alt="" hidden style="max-width:100%;border-radius:12px">
     <label>اسم الحاجة<input name="t" required maxlength="60" placeholder="مثال: تلاجة استعمال"></label>
     <label>السعر بالجنيه<input name="price" required inputmode="numeric" placeholder="1500"></label>
@@ -120,7 +126,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
 <script type="module" src="js/app.js?v=33"></script>
-<script type="module" src="js/market.js?v=3"></script>
+<script type="module" src="js/market.js?v=4"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="emyay-updated"&&d.v){var k="emyayReload-"+d.v;try{if(sessionStorage.getItem(k)!=="1"){sessionStorage.setItem(k,"1");location.reload()}}catch(x){}}})}if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>

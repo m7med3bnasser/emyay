@@ -151,17 +151,19 @@ function wire() {
   });
 
   const file = fm.querySelector('input[name="photo"]'), prev = $("mkprev");
-  if (file && prev) {
-    file.addEventListener("change", () => {
-      const f = file.files && file.files[0];
+  const pickT = $("mkpickt"), pickN = $("mkpickn");
+  const REST = "صوّر الحاجة بالموبايل أو اختار صورة من المعرض";
+  function pickState() {
+    const f = file && file.files && file.files[0];
+    if (pickT) pickT.textContent = f ? "تغيير الصورة" : "اختار صورة";
+    if (pickN) pickN.textContent = f ? (f.name || "الصورة جاهزة").slice(0, 46) : REST;
+    if (prev) {
       if (!f) { prev.hidden = true; prev.removeAttribute("src"); return }
-      try {
-        const u = URL.createObjectURL(f);
-        prev.src = u;
-        prev.hidden = false;
-      } catch (e) { prev.hidden = true }
-    });
+      try { const u = URL.createObjectURL(f); prev.src = u; prev.hidden = false }
+      catch (e) { prev.hidden = true }
+    }
   }
+  if (file) file.addEventListener("change", pickState);
 
   const q = $("mkq");
   if (q) q.addEventListener("input", render);
@@ -192,6 +194,8 @@ function wire() {
       await DB.addMarketItem({ t, seller, note, price, phone, wa: phone, thumb, device: DEVICE });
       fm.reset();
       if (prev) { prev.hidden = true; prev.removeAttribute("src") }
+      if (pickT) pickT.textContent = "اختار صورة";
+      if (pickN) pickN.textContent = REST;
       fm.hidden = true;
       toast("✅ إعلانك وصل، هيظهر في السوق بعد مراجعة الأدمن");
       load(true);
