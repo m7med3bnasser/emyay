@@ -113,7 +113,7 @@ function paintViewer() {
   const v = viewerBox();
   const img = v.querySelector(".mkvimg"), c = v.querySelector(".mkvcount");
   img.src = vPics[vIdx] || "";
-  c.textContent = vPics.length > 1 ? (vIdx + 1) + " / " + vPics.length : "";
+  c.textContent = vPics.length > 1 ? (vIdx + 1) + " من " + vPics.length : "";
   v.querySelector(".mkvn").hidden = vPics.length < 2;
   v.querySelector(".mkvp").hidden = vPics.length < 2;
 }
