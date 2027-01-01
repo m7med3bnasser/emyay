@@ -184,8 +184,12 @@ function pricesHTML() {
     if (pricesState === "loading") return '<div class="tdnote">بنجيب أسعار اليوم…</div>';
     return '<div class="tdnote">أسعار اليوم لسه ما نزلتش.<br>بتنزل لوحدها كل يوم الصبح.</div>';
   }
+  // التغيّر لازم يبقى معقول: لو طلع أكبر من ٢٠٪ من السعر بنرميه بدل ما نعرض رقم غريب
+  const sane = (c, v) => (c === null || c === undefined || isNaN(Number(c)) || Math.abs(Number(c)) > v * 0.2) ? null : c;
   const val = (row, k) => { const v = t[k]; if (v === null || v === undefined) return null;
-    let c = t[k + "_chg"]; if ((c === null || c === undefined) && p && p[k] != null) c = Math.round((v - p[k]) * 100) / 100;
+    const fromPrev = (p && p[k] != null) ? Math.round((v - p[k]) * 100) / 100 : null;
+    let c = sane(t[k + "_chg"], v);
+    if (c === null) c = sane(fromPrev, v);
     return { v, c } };
   const row = (label, unit, r) => '<div class="tdp"><span>' + label + '</span><b>' + money(r.v) + '</b><i>' + unit + '</i>' + chgHTML(r.c) + '</div>';
   const usd = val(t, "usd"), g24 = val(t, "gold24"), g21 = val(t, "gold21");
