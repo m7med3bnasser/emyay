@@ -33,6 +33,18 @@ const DEVICE = (() => {
 
 function toast(m) { const t = $("toast"); if (!t) return; t.textContent = m; t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 3200) }
 const money = v => Number(v || 0).toLocaleString("en-EG", { maximumFractionDigits: 2 }) + " جنيه";
+// السعر اللي بيتعرض: النص اللي كتبه صاحب الإعلان زي ما هو.
+// لو النص أرقام بس (عربي أو إنجليزي) بنعرضه منسّق زي باقي التطبيق.
+// الإعلانات القديمة ملهاش نص، فبترجع لرقم السعر اللي اتخزن زمان.
+function priceLabel(it) {
+  const raw = String((it && it.ptxt) || "").trim();
+  if (raw) {
+    const plain = raw.replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632)).replace(/[,\s]/g, "");
+    if (/^\d+(\.\d+)?$/.test(plain)) return money(Number(plain));
+    return raw;
+  }
+  return it && it.price ? money(it.price) : "";
+}
 function ago(t) {
   const v = Date.parse(t) || 0;
   if (!v) return "";
@@ -53,7 +65,7 @@ function card(it) {
   const npic = pics(it).length;
   return '<article class="card mkcard">' +
     (it.thumb ? '<button type="button" class="mkpicbtn" data-open="' + esc(it.id) + '" aria-label="صور ' + esc(it.t) + '"><img class="mkimg" src="' + esc(it.thumb) + '" alt="' + esc(it.t) + '" loading="lazy" decoding="async">' + (npic > 1 ? '<span class="mkcount">' + npic + ' صور</span>' : '') + '</button>' : '') +
-    '<div class="mkbody"><div class="row"><h3>' + esc(it.t) + '</h3><b class="mkprice">' + money(it.price) + '</b></div>' +
+    '<div class="mkbody"><div class="row"><h3>' + esc(it.t) + '</h3>' + (priceLabel(it) ? '<b class="mkprice">' + esc(priceLabel(it)) + '</b>' : '') + '</div>' +
     (it.seller ? '<p class="mkowner">👤 ' + esc(it.seller) + '</p>' : '') +
     (it.note ? '<p class="mknote">' + esc(it.note) + '</p>' : '') +
     (it.at ? '<time class="mkago">' + ago(it.at) + '</time>' : '') +
@@ -270,12 +282,13 @@ function wire() {
     const t = String(d.get("t") || "").trim().slice(0, 60);
     const seller = String(d.get("seller") || "").trim().slice(0, 40);
     const note = String(d.get("note") || "").trim().slice(0, 200);
+    const ptxt = String(d.get("ptxt") || "").trim().slice(0, 40);
     const price = parsePrice(d.get("price"));
     const phone = String(d.get("phone") || "").replace(/[^\d+]/g, "");
     if (!fs.length) return toast("اختار صورة للحاجة الأول");
     if (t.length < 2) return toast("اكتب اسم الحاجة");
     if (seller.length < 2) return toast("اكتب اسم صاحب الحاجة");
-    if (!price) return toast("اكتب السعر بالأرقام");
+    if (!ptxt) return toast("اكتب السعر");
     if (!/^(\+?20)?0?1[0125]\d{8}$/.test(phone) && !/^0\d{8,10}$/.test(phone)) return toast("رقم الموبايل مش مظبوط");
 
     const old = btn.textContent;
@@ -286,7 +299,7 @@ function wire() {
       const extra = [];
       for (let i = 1; i < fs.length; i++) extra.push(await shrink(fs[i], MAX_EXTRA));
       btn.textContent = "بنرفع الإعلان…";
-      await DB.addMarketItem({ t, seller, note, price, phone, wa: phone, thumb, imgs: extra, device: DEVICE });
+      await DB.addMarketItem({ t, seller, note, ptxt, price, phone, wa: phone, thumb, imgs: extra, device: DEVICE });
       fm.reset();
       picked = []; refreshPicks();
       fm.hidden = true;

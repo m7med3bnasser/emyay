@@ -313,7 +313,7 @@ function renderMkt() {
   const row = (it, pending) => '<div class="adm">' +
     (it.thumb ? '<img src="' + it.thumb + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:8px">' : '<p class="muted">من غير صورة</p>') +
     (Array.isArray(it.imgs) && it.imgs.length ? '<div class="admimgs">' + it.imgs.map(u => '<img src="' + u + '" alt="">').join("") + '<span class="muted">+' + it.imgs.length + ' صور</span></div>' : '') +
-    '<h3>' + esc(it.t) + ' <b style="color:var(--br)">' + Number(it.price || 0).toLocaleString("en-EG") + ' جنيه</b></h3>' +
+    '<h3>' + esc(it.t) + (it.ptxt ? ' <b style="color:var(--br)">' + esc(it.ptxt) + '</b>' : ' <b style="color:var(--br)">' + Number(it.price || 0).toLocaleString("en-EG") + ' جنيه</b>') + '</h3>' +
     '<p>👤 صاحب الحاجة: <b>' + (it.seller ? esc(it.seller) : 'مش مكتوب') + '</b></p>' +
     (it.note ? '<p>' + esc(it.note) + '</p>' : '') +
     '<p>📞 ' + esc(it.phone) + '</p>' +
@@ -335,7 +335,8 @@ async function approveMkt(id) {
   const notify = !!(box && box.checked);
   await SB.approveMarketItem(id);
   if (!notify) { toast("اتنشر في السوق ✅ (من غير إشعار)"); return }
-  const ok = await pushNews(it.t, "سوق القرية: " + it.t + " — " + Number(it.price || 0).toLocaleString("en-EG") + " جنيه", "", "market-" + id);
+  const pr = it.ptxt || (it.price ? Number(it.price).toLocaleString("en-EG") + " جنيه" : "");
+  const ok = await pushNews(it.t, "سوق القرية: " + it.t + (pr ? " — " + pr : ""), "", "market-" + id);
   toast(ok ? "اتنشر في السوق ✅ والإشعار اتبعت" : "اتنشر في السوق ✅ بس الإشعار ما اتسجلش");
 }
 

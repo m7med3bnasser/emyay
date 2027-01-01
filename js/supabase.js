@@ -207,9 +207,9 @@ export async function triggerPushNow() {
 // ---------- سوق القرية ----------
 // القراءة عامة للإعلانات الموافق عليها بس (سياسة mi_read)، والإعلان الجديد بيتحفظ
 // بحالة pending (سياسة mi_insert)، والموافقة/الرفض/الحذف للأدمن بس (is_admin()).
-export const listMarket = () => req("market_items?select=id,t,seller,note,price,phone,wa,thumb,imgs,at&status=eq.active&order=at.desc&limit=60");
-export const adminMarketPending = () => req("market_items?select=id,t,seller,note,price,phone,wa,thumb,imgs,at&status=eq.pending&order=at.desc&limit=60", AUTH);
-export const adminMarketActive = () => req("market_items?select=id,t,seller,note,cat,price,phone,wa,thumb,imgs,at&status=eq.active&order=at.desc&limit=60", AUTH);
+export const listMarket = () => req("market_items?select=id,t,seller,note,price,ptxt,phone,wa,thumb,imgs,at&status=eq.active&order=at.desc&limit=60");
+export const adminMarketPending = () => req("market_items?select=id,t,seller,note,price,ptxt,phone,wa,thumb,imgs,at&status=eq.pending&order=at.desc&limit=60", AUTH);
+export const adminMarketActive = () => req("market_items?select=id,t,seller,note,cat,price,ptxt,phone,wa,thumb,imgs,at&status=eq.active&order=at.desc&limit=60", AUTH);
 
 export function addMarketItem(r) {
   return req("market_items", {
@@ -218,6 +218,7 @@ export function addMarketItem(r) {
       t: String(r.t || "").trim().slice(0, 60),
       seller: String(r.seller || "").trim().slice(0, 40),
       price: Number(r.price) || 0,
+      ptxt: String(r.ptxt || "").trim().slice(0, 40),
       phone: String(r.phone || "").replace(/[^0-9+]/g, ""),
       wa: String(r.wa || r.phone || "").replace(/[^0-9+]/g, ""),
       note: String(r.note || "").trim().slice(0, 200), cat: "", img: "",

@@ -91,7 +91,8 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
     </label>
     <div id="mkpicks" class="mkpicks" hidden></div>
     <label>اسم الحاجة<input name="t" required maxlength="60" placeholder="مثال: تلاجة استعمال"></label>
-    <label>السعر بالجنيه<input name="price" required inputmode="numeric" placeholder="1500"></label>
+    <label>السعر<input name="ptxt" required maxlength="40" placeholder="مثال: ٣٥٠ جنيه، أو على السوم، أو كلمني"></label>
+    <label>السعر بالأرقام (اختياري)<input name="price" inputmode="numeric" placeholder="٣٥٠ — بيتستخدم للترتيب بالسعر بس"></label>
     <label>اسم صاحب الحاجة<input name="seller" required maxlength="40" autocomplete="name" placeholder="اسمك اللي الناس هتشوفه"></label>
     <label>تفاصيل الحاجة (اختياري)<textarea name="note" rows="2" maxlength="200" placeholder="الحالة، المقاس، سبب البيع…"></textarea></label>
     <label>رقم الموبايل<input name="phone" type="tel" inputmode="tel" required pattern="[0-9+ ]{10,14}" autocomplete="tel"></label>
@@ -137,7 +138,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <div class="toast" id="toast" role="status"></div>
 <script src="data.js?v=21"></script>
 <script type="module" src="js/app.js?v=37"></script>
-<script type="module" src="js/market.js?v=5"></script>
+<script type="module" src="js/market.js?v=6"></script>
 <script type="module" src="js/install.js?v=23"></script>
 <script type="module" src="js/notify.js?v=23"></script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("message",function(e){var d=e.data||{};if(d.type==="emyay-updated"&&d.v){var k="emyayReload-"+d.v;try{if(sessionStorage.getItem(k)!=="1"){sessionStorage.setItem(k,"1");location.reload()}}catch(x){}}})}if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
