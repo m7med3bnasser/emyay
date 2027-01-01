@@ -1,6 +1,8 @@
 // backup.mjs — نسخة احتياطية يومية من بيانات امياي.
 // بيشتغل من GitHub Actions (workflow: backup.yml). بياخد لقطة JSON من الجداول
-// العامة في Supabase (الأنشطة، الأخبار، التفاعلات) ويحفظها كملف artifact.
+// العامة في Supabase (الأنشطة، الأخبار، التفاعلات، وإعلانات السوق) ويحفظها كملف artifact.
+// ملاحظة: إعلانات السوق بتتقرأ بالمفتاح العام، فبيظهر منها المنشور بس (status=active).
+// الإعلانات المستنية موافقة الأدمن مش بتظهر هنا لأنها مش مقروءة للعامة.
 //
 // مفيش أي مفتاح سري هنا: الجداول دي مقروءة للعامة أصلاً (نفس المفتاح اللي في
 // js/config.js). الجداول الخاصة (requests و news_requests) مش بتتقرأ من هنا
@@ -33,7 +35,7 @@ async function pull(table) {
   return rows;
 }
 
-const TABLES = ["services", "news", "news_reactions"];
+const TABLES = ["services", "news", "news_reactions", "market_items"];
 const meta = { taken_at: new Date().toISOString(), tables: {}, run: process.env.GITHUB_RUN_ID || "" };
 let failed = false;
 
