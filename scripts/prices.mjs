@@ -33,8 +33,9 @@ function numbersAfter(t, label, max) {
   const nums = (seg.match(/[\d,]+\.?\d*/g) || []).map(num).filter(n => n > 1000);
   return nums.length ? nums.slice(0, max || 3) : null;
 }
-// جدول eg-goldprice: «عيار 24 6,429.92 ▲ 18.74 (0.29%)»
-// الصفحة فيها كذا مكان فيه «عيار 24»، فبندور على أول واحد بعده رقم سعر حقيقي (أكبر من 1000).
+// جدول eg-goldprice: «عيار 24 6,416.36 — عيار 22 5,882.47 — عيار 21 5,614.88»
+// بناخد سعر العيار وبس. التغيّر عن أمس مش بيتقري من الصفحة (شكلها بيتغيّر وبيخلي
+// القارئ يمسك سعر عيار تاني على إنه التغيّر) — بيتحسب تحت من سطر أمس المحفوظ عندنا.
 function parseEg(html) {
   const t = flat(html);
   const row = k => {
@@ -45,8 +46,7 @@ function parseEg(html) {
       const raw = seg.match(/[\d,]+\.\d+|[\d,]{4,}/g) || [];
       const nums = raw.map(num);
       if (!nums.length || !(nums[0] > 1000)) continue;
-      const chg = nums.length > 1 && nums[1] < nums[0] ? (seg.includes("▼") ? -1 : 1) * nums[1] : null;
-      const hit = { v: nums[0], chg };
+      const hit = { v: nums[0] };
       if (raw[0].includes(".")) return hit;   // بنفضّل الرقم اللي فيه كسور (السعر الكامل)
       if (!loose) loose = hit;
     }
@@ -54,7 +54,7 @@ function parseEg(html) {
   };
   const a = row(24), b = row(21);
   if (!a || !b) return null;
-  return { gold24: a.v, gold24_chg: a.chg, gold21: b.v, gold21_chg: b.chg, src: "eg-goldprice.com", src_url: "https://eg-goldprice.com/" };
+  return { gold24: a.v, gold21: b.v, src: "eg-goldprice.com", src_url: "https://eg-goldprice.com/" };
 }
 
 // جدول bekam: «عيار 24 / جرام 6,397 ج.م 6,429 ج.م» — التاني هو سعر البيع للمشتري
@@ -64,7 +64,7 @@ function parseBekam(html) {
   if (!a || !b || a.length < 2 || b.length < 2) return null;
   const shop = x => (x[1] > 1000 ? x[1] : x[0]);
   if (!(shop(a) > 1000) || !(shop(b) > 1000)) return null;
-  return { gold24: shop(a), gold24_chg: null, gold21: shop(b), gold21_chg: null, src: "bekamapp.com", src_url: "https://bekamapp.com/gold" };
+  return { gold24: shop(a), gold21: shop(b), src: "bekamapp.com", src_url: "https://bekamapp.com/gold" };
 }
 
 // آخر حل: السعر العالمي (أونصة بالدولار ÷ 31.1035 × سعر الدولار)
@@ -73,7 +73,7 @@ async function worldGold(usd) {
   const oz = Number(j.price);
   if (!(oz > 0)) return null;
   const g24 = Math.round(oz / OZ_GRAMS * usd * 100) / 100;
-  return { gold24: g24, gold24_chg: null, gold21: Math.round(g24 * 21 / 24 * 100) / 100, gold21_chg: null, src: "international", src_url: "https://api.gold-api.com/price/XAU" };
+  return { gold24: g24, gold21: Math.round(g24 * 21 / 24 * 100) / 100, src: "international", src_url: "https://api.gold-api.com/price/XAU" };
 }
 
 async function usdEgp() {
@@ -97,10 +97,13 @@ async function usdYesterday(day) {
 const day = isoDay(new Date());
 const entry = { day, fetched_at: new Date().toISOString() };
 
+// سطر أمس المحفوظ عندنا: التغيّر اللي التطبيق بيعرضه بيتحسب منه
+let doc = { days: [] };
+try { if (existsSync(OUT)) doc = JSON.parse(readFileSync(OUT, "utf8")) } catch (e) {}
+const prev = (doc.days || []).filter(x => x && x.day && x.day < day).sort((a, b) => b.day.localeCompare(a.day))[0] || null;
+
 const usd = await usdEgp();
 entry.usd = usd;
-const prevUsd = await usdYesterday(day);
-if (prevUsd) entry.usd_chg = Math.round((usd - prevUsd) * 100) / 100;
 
 let gold = null;
 for (const [name, fn] of [["eg-goldprice", async () => parseEg(await get("https://eg-goldprice.com/"))],
@@ -111,9 +114,19 @@ for (const [name, fn] of [["eg-goldprice", async () => parseEg(await get("https:
 if (!gold) { gold = await worldGold(usd); console.log("gold from world fallback"); }
 Object.assign(entry, gold);
 
+// التغيّر عن أمس: من سطر أمس اللي عندنا، مش من صفحة المصدر.
+// لو مفيش سطر أمس (أول تشغيل) بنسيب الذهب من غير تغيّر، والدولار بيرجع للمصدر التاريخي.
+for (const k of ["usd", "gold24", "gold21"]) {
+  const a = Number(entry[k]), b = Number(prev && prev[k]);
+  if (a > 0 && b > 0) entry[k + "_chg"] = Math.round((a - b) * 100) / 100;
+  else delete entry[k + "_chg"];
+}
+if (entry.usd_chg === undefined) {
+  const prevUsd = await usdYesterday(day);
+  if (prevUsd) entry.usd_chg = Math.round((usd - prevUsd) * 100) / 100;
+}
+
 // دمج مع الملف القديم (آخر ٣٠ يوم، وسطر واحد لكل يوم)
-let doc = { days: [] };
-try { if (existsSync(OUT)) doc = JSON.parse(readFileSync(OUT, "utf8")) } catch (e) {}
 doc.days = (doc.days || []).filter(x => x && x.day && x.day !== day);
 doc.days.push(entry);
 doc.days.sort((a, b) => a.day.localeCompare(b.day));
