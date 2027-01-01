@@ -1,13 +1,23 @@
 # أسعار اليوم كل صباح: الدولار من open.er-api.com، والذهب من سوق الذهب المصري.
 # بيكتب النتيجة في prices.json في المستودع، والتطبيق بيقراها من نفس الموقع.
+#
+# ملاحظة مهمة: جدولة GitHub بتتأخر ساعات (شوفناها بتشتغل بعد معادها بـ ٦-٨ ساعات، وساعات
+# مبتشتغلش خالص). عشان كده فيه كذا محاولة الصبح، وأول محاولة بتلاقي سطر النهاردة موجود
+# بتخرج على طول — يعني مفيش كتابة مكررة ولا إشعار مكرر لو أكتر من محاولة نجحت.
 name: أسعار اليوم
 on:
-  schedule: [{ cron: "30 6 * * *" }] # ٨:٣٠ ص بتوقيت القاهرة
+  schedule:
+    - { cron: "30 6 * * *" } # ٨:٣٠ ص بتوقيت القاهرة — المحاولة الأساسية
+    - { cron: "30 7 * * *" } # ٩:٣٠ ص — لو الأولى اتأخرت أو اتلغت
+    - { cron: "30 9 * * *" } # ١١:٣٠ ص — محاولة أخيرة
   workflow_dispatch:
     inputs:
       push_to:
         description: "all = للكل، admin = لجهاز الأدمن بس (تجربة)"
         default: "all"
+      force:
+        description: "1 = شغّل حتى لو سطر النهاردة موجود"
+        default: "0"
 permissions: { contents: write, id-token: write }
 concurrency: { group: prices, cancel-in-progress: false }
 jobs:
@@ -15,11 +25,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: هل سطر النهاردة موجود؟
+        id: today
+        run: |
+          if [ "${{ inputs.force }}" = "1" ]; then echo "run=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if grep -q "\"day\": \"$(TZ=Africa/Cairo date +%F)\"" prices.json; then
+            echo "سطر النهاردة موجود — مفيش حاجة نعملها"
+            echo "run=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=1" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.today.outputs.run == '1'
         with: { node-version: "20" }
       - name: Fetch prices
+        if: steps.today.outputs.run == '1'
         run: node scripts/prices.mjs
       - name: Commit
+        if: steps.today.outputs.run == '1'
         run: |
           if git diff --quiet -- prices.json; then echo "مفيش تغيير"; exit 0; fi
           git config user.name "emyay prices"
@@ -29,12 +52,14 @@ jobs:
           git push
       # الإشعار: بيتحط في نفس طابور pushQueue والوركر القديم بيبعته في أقرب ٥ دقايق.
       - id: auth
+        if: steps.today.outputs.run == '1'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: "projects/126791956987/locations/global/workloadIdentityPools/github/providers/github"
           service_account: "fcm-sender@news-13f29.iam.gserviceaccount.com"
           token_format: access_token
       - name: Queue the push
+        if: steps.today.outputs.run == '1'
         env:
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           PROJECT_ID: news-13f29
