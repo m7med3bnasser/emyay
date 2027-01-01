@@ -9,6 +9,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "
 const ADMIN_WA = "201211556757";     // رقم محمد — زرار «تواصل مع الأدمن»
 const CACHE = "emyay-market";
 const MAX_THUMB = 86000;             // حد قاعدة البيانات 90000 حرف للصورة المصغّرة
+const MAX_PHOTOS = 4;                // أقصى عدد صور للإعلان (الأولى هي الغلاف)
+const MAX_EXTRA = 45000;             // كل صورة زيادة أصغر، عشان الإعلان يفضل خفيف على النت الضعيف
 const norm = s => String(s ?? "").toLowerCase()
   .replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
   .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632);
@@ -48,8 +50,9 @@ function wa(p) { let d = String(p || "").replace(/\D/g, ""); if (d.indexOf("0020
 function card(it) {
   const ph = String(it.phone || "");
   const canWa = /^01[0125]\d{8}$/.test(ph) || /^20\d{10,}$/.test(ph);
+  const npic = pics(it).length;
   return '<article class="card mkcard">' +
-    (it.thumb ? '<img class="mkimg" src="' + esc(it.thumb) + '" alt="' + esc(it.t) + '" loading="lazy" decoding="async">' : '') +
+    (it.thumb ? '<button type="button" class="mkpicbtn" data-open="' + esc(it.id) + '" aria-label="صور ' + esc(it.t) + '"><img class="mkimg" src="' + esc(it.thumb) + '" alt="' + esc(it.t) + '" loading="lazy" decoding="async">' + (npic > 1 ? '<span class="mkcount">' + npic + ' صور</span>' : '') + '</button>' : '') +
     '<div class="mkbody"><div class="row"><h3>' + esc(it.t) + '</h3><b class="mkprice">' + money(it.price) + '</b></div>' +
     (it.seller ? '<p class="mkowner">👤 ' + esc(it.seller) + '</p>' : '') +
     (it.note ? '<p class="mknote">' + esc(it.note) + '</p>' : '') +
@@ -59,6 +62,75 @@ function card(it) {
       (ph && canWa ? '<a class="wa" href="https://wa.me/' + wa(ph) + '">💬 واتساب</a>' : '') +
     '</div></div></article>';
 }
+
+// كل صور الإعلان: الغلاف الأول وبعده الباقي. الإعلانات القديمة ليها صورة واحدة بس.
+function pics(it) {
+  const out = [];
+  if (it && it.thumb) out.push(it.thumb);
+  if (it && Array.isArray(it.imgs)) it.imgs.forEach(x => { if (x) out.push(x) });
+  return out;
+}
+
+// عارض الصور: بيتفتح لما حد يدوس على صورة الإعلان
+let vPics = [], vIdx = 0;
+function viewerBox() {
+  let v = $("mkview");
+  if (v) return v;
+  v = document.createElement("div");
+  v.id = "mkview"; v.className = "mkview"; v.hidden = true;
+  v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true");
+  v.innerHTML = '<button class="mkvbtn mkvx" type="button" aria-label="إغلاق">✕</button>' +
+    '<button class="mkvbtn mkvn" type="button" aria-label="السابق">‹</button>' +
+    '<img class="mkvimg" alt="">' +
+    '<span class="mkvcount"></span>' +
+    '<button class="mkvbtn mkvp" type="button" aria-label="التالي">›</button>';
+  document.body.appendChild(v);
+  v.addEventListener("click", e => { if (e.target === v) closeViewer() });
+  v.querySelector(".mkvx").addEventListener("click", closeViewer);
+  v.querySelector(".mkvn").addEventListener("click", () => stepViewer(-1));
+  v.querySelector(".mkvp").addEventListener("click", () => stepViewer(1));
+  let tx = 0;
+  v.addEventListener("touchstart", e => { tx = e.touches[0].clientX }, { passive: true });
+  v.addEventListener("touchend", e => {
+    const dx = (e.changedTouches[0].clientX - tx);
+    if (Math.abs(dx) > 40) stepViewer(dx > 0 ? -1 : 1);
+  }, { passive: true });
+  return v;
+}
+function paintViewer() {
+  const v = viewerBox();
+  const img = v.querySelector(".mkvimg"), c = v.querySelector(".mkvcount");
+  img.src = vPics[vIdx] || "";
+  c.textContent = vPics.length > 1 ? (vIdx + 1) + " / " + vPics.length : "";
+  v.querySelector(".mkvn").hidden = vPics.length < 2;
+  v.querySelector(".mkvp").hidden = vPics.length < 2;
+}
+function openViewer(id) {
+  const it = (items || []).find(x => String(x.id) === String(id));
+  if (!it) return;
+  vPics = pics(it); vIdx = 0;
+  if (!vPics.length) return;
+  paintViewer();
+  viewerBox().hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function stepViewer(d) {
+  if (vPics.length < 2) return;
+  vIdx = (vIdx + d + vPics.length) % vPics.length;
+  paintViewer();
+}
+function closeViewer() {
+  const v = $("mkview");
+  if (v) v.hidden = true;
+  document.body.style.overflow = "";
+}
+document.addEventListener("keydown", e => {
+  const v = $("mkview");
+  if (!v || v.hidden) return;
+  if (e.key === "Escape") closeViewer();
+  else if (e.key === "ArrowRight") stepViewer(-1);
+  else if (e.key === "ArrowLeft") stepViewer(1);
+});
 
 function render() {
   const box = $("mklist"); if (!box) return;
@@ -104,7 +176,8 @@ async function load(force) {
 
 // ---------- تصغير الصورة على الموبايل ----------
 // بنجرّب أكتر من مقاس لحد ما الصورة تبقى صغيرة كفاية للحد المسموح في قاعدة البيانات.
-function shrink(file) {
+function shrink(file, maxLen) {
+  const cap = maxLen || MAX_THUMB;
   return new Promise((resolve, reject) => {
     if (!file || !/^image\//.test(file.type || "")) return reject(new Error("not-image"));
     const url = URL.createObjectURL(file);
@@ -123,11 +196,11 @@ function shrink(file) {
           ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);   // خلفية بيضا للصور الشفافة
           ctx.drawImage(img, 0, 0, w, h);
           out = c.toDataURL("image/jpeg", q);
-          if (out.length <= MAX_THUMB) break;
+          if (out.length <= cap) break;
         }
       } catch (e) { URL.revokeObjectURL(url); return reject(e) }
       URL.revokeObjectURL(url);
-      if (!out || out.length > MAX_THUMB) return reject(new Error("too-big"));
+      if (!out || out.length > cap) return reject(new Error("too-big"));
       resolve(out);
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad-image")) };
@@ -150,20 +223,40 @@ function wire() {
     if (!fm.hidden) fm.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  const file = fm.querySelector('input[name="photo"]'), prev = $("mkprev");
+  const file = fm.querySelector('input[name="photo"]'), strip = $("mkpicks");
   const pickT = $("mkpickt"), pickN = $("mkpickn");
   const REST = "صوّر الحاجة بالموبايل أو اختار صورة من المعرض";
+  let picked = [];                     // الصور المختارة بالترتيب، الأولى هي الغلاف
+
+  function refreshPicks() {
+    if (pickT) pickT.textContent = picked.length ? "تغيير الصور" : "اختار صورة";
+    if (pickN) pickN.textContent = picked.length
+      ? picked.length + " صور — أول صورة هي الغلاف"
+      : REST;
+    if (!strip) return;
+    if (!picked.length) { strip.hidden = true; strip.innerHTML = ""; return }
+    strip.hidden = false;
+    strip.innerHTML = picked.map((f, i) => {
+      let u = "";
+      try { u = URL.createObjectURL(f) } catch (e) {}
+      return '<div class="mkp"><img src="' + u + '" alt="">' +
+        '<button type="button" class="mkpx" data-i="' + i + '" aria-label="شيل الصورة">✕</button>' +
+        (i === 0 ? '<span class="mkpcover">الغلاف</span>' : '') + '</div>';
+    }).join("");
+  }
   function pickState() {
-    const f = file && file.files && file.files[0];
-    if (pickT) pickT.textContent = f ? "تغيير الصورة" : "اختار صورة";
-    if (pickN) pickN.textContent = f ? (f.name || "الصورة جاهزة").slice(0, 46) : REST;
-    if (prev) {
-      if (!f) { prev.hidden = true; prev.removeAttribute("src"); return }
-      try { const u = URL.createObjectURL(f); prev.src = u; prev.hidden = false }
-      catch (e) { prev.hidden = true }
-    }
+    const fs = file && file.files ? Array.from(file.files) : [];
+    picked = fs.slice(0, MAX_PHOTOS);
+    if (fs.length > MAX_PHOTOS) toast("أقصى عدد صور " + MAX_PHOTOS + " — خدنا أول " + MAX_PHOTOS);
+    refreshPicks();
   }
   if (file) file.addEventListener("change", pickState);
+  if (strip) strip.addEventListener("click", e => {
+    const b = e.target.closest(".mkpx");
+    if (!b) return;
+    picked.splice(Number(b.getAttribute("data-i")), 1);
+    refreshPicks();
+  });
 
   const q = $("mkq");
   if (q) q.addEventListener("input", render);
@@ -173,13 +266,13 @@ function wire() {
     const d = new FormData(fm);
     if (d.get("website")) return;                 // فخ البوتات
     const btn = fm.querySelector('button[type="submit"]');
-    const f = file && file.files && file.files[0];
+    const fs = picked.slice(0, MAX_PHOTOS);
     const t = String(d.get("t") || "").trim().slice(0, 60);
     const seller = String(d.get("seller") || "").trim().slice(0, 40);
     const note = String(d.get("note") || "").trim().slice(0, 200);
     const price = parsePrice(d.get("price"));
     const phone = String(d.get("phone") || "").replace(/[^\d+]/g, "");
-    if (!f) return toast("اختار صورة للحاجة الأول");
+    if (!fs.length) return toast("اختار صورة للحاجة الأول");
     if (t.length < 2) return toast("اكتب اسم الحاجة");
     if (seller.length < 2) return toast("اكتب اسم صاحب الحاجة");
     if (!price) return toast("اكتب السعر بالأرقام");
@@ -188,14 +281,14 @@ function wire() {
     const old = btn.textContent;
     btn.disabled = true;
     try {
-      btn.textContent = "بنجهّز الصورة…";
-      const thumb = await shrink(f);
+      btn.textContent = fs.length > 1 ? "بنجهّز الصور…" : "بنجهّز الصورة…";
+      const thumb = await shrink(fs[0]);
+      const extra = [];
+      for (let i = 1; i < fs.length; i++) extra.push(await shrink(fs[i], MAX_EXTRA));
       btn.textContent = "بنرفع الإعلان…";
-      await DB.addMarketItem({ t, seller, note, price, phone, wa: phone, thumb, device: DEVICE });
+      await DB.addMarketItem({ t, seller, note, price, phone, wa: phone, thumb, imgs: extra, device: DEVICE });
       fm.reset();
-      if (prev) { prev.hidden = true; prev.removeAttribute("src") }
-      if (pickT) pickT.textContent = "اختار صورة";
-      if (pickN) pickN.textContent = REST;
+      picked = []; refreshPicks();
       fm.hidden = true;
       toast("✅ إعلانك وصل، هيظهر في السوق بعد مراجعة الأدمن");
       load(true);
@@ -211,6 +304,14 @@ function wire() {
 }
 
 // الشاشة بتتفتح من التطبيق نفسه (app.js بيبعت الحدث ده مع كل تنقّل)
+// فتح صور الإعلان
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-open]");
+  if (!b) return;
+  e.preventDefault();
+  openViewer(b.getAttribute("data-open"));
+});
+
 document.addEventListener("emyay:view", e => {
   if (!e || !e.detail) return;
   if (e.detail === "market") load(false);

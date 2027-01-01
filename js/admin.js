@@ -312,6 +312,7 @@ function renderMkt() {
   const box = $("mktl"); if (!box) return;
   const row = (it, pending) => '<div class="adm">' +
     (it.thumb ? '<img src="' + it.thumb + '" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:8px">' : '<p class="muted">من غير صورة</p>') +
+    (Array.isArray(it.imgs) && it.imgs.length ? '<div class="admimgs">' + it.imgs.map(u => '<img src="' + u + '" alt="">').join("") + '<span class="muted">+' + it.imgs.length + ' صور</span></div>' : '') +
     '<h3>' + esc(it.t) + ' <b style="color:var(--br)">' + Number(it.price || 0).toLocaleString("en-EG") + ' جنيه</b></h3>' +
     '<p>👤 صاحب الحاجة: <b>' + (it.seller ? esc(it.seller) : 'مش مكتوب') + '</b></p>' +
     (it.note ? '<p>' + esc(it.note) + '</p>' : '') +
