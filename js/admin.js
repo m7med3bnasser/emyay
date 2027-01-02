@@ -346,7 +346,7 @@ $("sq").addEventListener("input", e => { sq = norm(e.target.value); renderSvcs()
 function renderSvcs() {
   const r = services.filter(s => !sq || norm(s.n + " " + s.c + " " + (s.sp || "") + " " + (s.p || "")).includes(sq));
   $("scount").textContent = r.length + " نشاط" + (r.length > 60 ? " (أول 60 — استخدم البحث)" : "");
-  $("svcl").innerHTML = r.slice(0, 60).map(s => '<div class="adm"><h3>' + esc(s.n) + (s.away ? ' <span class="tag">مخفي</span>' : '') + (s.v ? ' <span class="tag ok">موثّق</span>' : '') + '</h3>' +
+  $("svcl").innerHTML = r.slice(0, 60).map(s => '<div class="adm"><h3>' + esc(s.n) + (s.away ? ' <span class="tag">مخفي</span>' : '') + '</h3>' +
     '<p><span class="tag">' + esc(s.c) + '</span>' + (s.sp ? '<span class="tag">' + esc(s.sp) + '</span>' : '') + ' ' + esc(s.p || "") + '</p>' +
     '<div class="btns"><button class="btn" data-act="edit" data-id="' + s.id + '">✏️ تعديل</button><button class="btn" data-act="toggle-away" data-id="' + s.id + '">' + (s.away ? "👁 إظهار" : "🙈 إخفاء") + '</button><button class="btn red" data-act="del-svc" data-id="' + s.id + '">حذف</button></div></div>').join("")
     || '<div class="empty">مفيش أنشطة. ارفع data.js من تبويب البيانات.</div>';
