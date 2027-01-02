@@ -337,18 +337,23 @@ function setSync(t){const el=$("sync");if(el)el.textContent=t}
 
 index();renderHome();route();refreshAdminBadge();
 
-// أسعار اليوم بتتقرأ لوحدها من prices.json، مش مع الأخبار، عشان أي مشكلة فيها ما توقفش حاجة تانية.
+// أسعار اليوم بتتقرأ لوحدها، مش مع الأخبار، عشان أي مشكلة فيها ما توقفش حاجة تانية.
+// api/prices هو المصدر الأول (بيتحسب على فيرسل وبيتكاش ١٠ دقايق)،
+// وprices.json هو الاحتياطي لو الـ API وقع أو التطبيق فتح من غير سيرفر.
 let pricesAt = 0, pricesBusy = false;
 function loadPrices() {
   if (pricesBusy || Date.now() - pricesAt < 600000) return;
   pricesBusy = true; pricesAt = Date.now();
-  fetch("prices.json", { cache: "no-store" })
-    .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)))
-    .then(d => {
-      if (d && d.days && d.days.length) { PD = d; savePricesLocal(d); }
-      else { PD = null; try { localStorage.removeItem("emyay-prices") } catch (e) {} }
-      pricesState = "ok";
-    })
+  const use = d => {
+    if (d && d.days && d.days.length) { PD = d; savePricesLocal(d); }
+    else { PD = null; try { localStorage.removeItem("emyay-prices") } catch (e) {} }
+    pricesState = "ok";
+  };
+  const grab = url => fetch(url, { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)));
+  grab("api/prices")
+    .then(use)
+    .catch(() => grab("prices.json").then(use))
     .catch(() => { pricesState = "ok" })
     .finally(() => { pricesBusy = false; renderToday() });
 }
