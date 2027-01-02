@@ -8,6 +8,8 @@
 // وlabel فاضي = من غير أي علامة على الكارت، وأول ما يتحط فيه "إعلان"
 // أو اسم الشركة الدافعة بيظهر لوحده.
 
+import { LIMITS } from "./limits.js";
+
 export const PROMO = [
   {
     id: "abdo-wza-transport",
@@ -15,7 +17,8 @@ export const PROMO = [
     keys: ["سوزوكي", "سوزوكى", "ملاكي", "ملاكى"],
     cat: "مواصلات",
     label: "",
-    active: true
+    active: true,
+    since: "2027-01-02" // بداية الإعلان: بيقف لوحده بعد LIMITS.adDays (js/limits.js)
   }
 ];
 
@@ -31,11 +34,19 @@ const nk = s => String(s ?? "").toLowerCase()
 // السكلتون: بنشيل الواو والياء عشان سوزوكي/سوزكي/سوزكى كلهم يبقوا نفس الحاجة
 const sk = s => nk(s).replace(/[وي]/g, "");
 
+// آخر ميعاد يظهر فيه الإعلان: until لو مكتوب، وإلا since + المدة من js/limits.js
+const adEnd = p => {
+  if (p.until) return Date.parse(p.until);
+  const from = p.since ? Date.parse(p.since) : NaN;
+  return Number.isFinite(from) ? from + LIMITS.adDays * 864e5 : NaN;
+};
+
 export function promoFor(q, cat) {
   const nq = nk(q), nc = nk(cat);
   for (const p of PROMO) {
     if (!p.active) continue;
-    if (p.until && Date.now() > Date.parse(p.until)) continue;
+    const end = adEnd(p);
+    if (Number.isFinite(end) && Date.now() > end) continue;
     const hitKey = nq && (p.keys || []).some(k => {
       const key = nk(k);
       if (!key) return false;
