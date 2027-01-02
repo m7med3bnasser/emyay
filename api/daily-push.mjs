@@ -15,8 +15,7 @@ const MIN_PCT = 0.5;
 const EARLIEST_UTC = 6; // مفيش إشعار قبل ٦ الصبح UTC (٨ القاهرة) لو حد نادى الدالة بنفسه
 
 // ---------- ١) توكن جوجل من غير أي مفتاح ----------
-async function googleToken() {
-  const subject = process.env.VERCEL_OIDC_TOKEN;
+async function googleToken(subject) {
   if (!subject) throw new Error("no VERCEL_OIDC_TOKEN");
 
   // أ) Vercel OIDC ← توكن فيدرالي من Google STS
@@ -68,6 +67,8 @@ export default async function handler(req, res) {
   const now = new Date();
   const isCron = !!req.headers["x-vercel-cron"] || /vercel-cron/i.test(String(req.headers["user-agent"] || ""));
   const log = [];
+  // فيرسل بتحط التوكن في هيدر الطلب؛ وممكن كمان يبقى في متغيرات البيئة
+  const oidc = req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN || "";
 
   try {
     if (!isCron && !dry && now.getUTCHours() < EARLIEST_UTC) {
@@ -105,7 +106,7 @@ export default async function handler(req, res) {
     const decision = (send ? "PUSH: " : "SKIP: ") + why + " | يوم " + t.day + (prev ? " مقابل " + prev.day : "");
 
     if (dry) {
-      const token = await googleToken();
+      const token = await googleToken(oidc);
       log.push("token ok");
       const seen = await call(token, `${FS}:runQuery`, {
         method: "POST",
@@ -118,7 +119,7 @@ export default async function handler(req, res) {
 
     if (!send) return res.status(200).json({ ok: true, decision, sent: false, log });
 
-    const token = await googleToken();
+    const token = await googleToken(oidc);
     log.push("token ok");
 
     // مفيش تكرار في نفس اليوم
