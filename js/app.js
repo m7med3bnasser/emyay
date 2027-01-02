@@ -51,7 +51,7 @@ function svc(s){const f=favs.includes(s.id),m=/^01[0125]\d{8}$/.test(s.p||"");
   let a=s.p?'<a class="call" href="tel:'+esc(s.p)+'">📞 اتصال</a>'+(m?'<a class="wa" href="https://wa.me/'+wa(s.p)+'">💬 واتساب</a>':''):'';
   a+='<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.n+" امياي")+'">📍 الموقع</a>';
   return '<div class="card"><div class="row"><h3>'+esc(s.n)+'</h3><button class="heart" data-f="'+esc(s.id)+'" aria-label="مفضلة">'+(f?"❤️":"🤍")+'</button></div>'+
-  '<div><span class="tag">'+esc(s.c)+'</span>'+(s.sp&&s.sp.trim()!==(s.c||'').trim()?'<span class="tag">'+esc(s.sp)+'</span>':'')+(s.v?'<span class="tag ok">✔ موثّق</span>':'')+(s._promo?'<span class="tag">'+esc(s._promo)+'</span>':'')+(s.h24?'<span class="tag">🕐 24 ساعة</span>':'')+'</div>'+
+  '<div><span class="tag">'+esc(s.c)+'</span>'+(s.sp&&s.sp.trim()!==(s.c||'').trim()?'<span class="tag">'+esc(s.sp)+'</span>':'')+(s._promo?'<span class="tag">'+esc(s._promo)+'</span>':'')+(s.h24?'<span class="tag">🕐 24 ساعة</span>':'')+'</div>'+
   (s.o?'<p class="own" style="margin:2px 0 6px;font-size:.82rem">صاحب النشاط: '+esc(s.o)+'</p>':'')+
   (s.d?'<p>'+esc(s.d)+'</p>':'')+'<div class="acts">'+a+'</div></div>'}
 const DEV=(()=>{try{let d=localStorage.getItem("emyay-device");if(!d){d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem("emyay-device",d)}return d}catch(e){return "d"+Date.now().toString(36)}})();
