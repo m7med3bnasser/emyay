@@ -9,8 +9,8 @@ const PROVIDER = "projects/126791956987/locations/global/workloadIdentityPools/v
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 const FCM = `https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`;
 
-// للتجربة: لجهاز الأدمن بس. بعد ما نتأكد إنه شغال بنخليها "all".
-const PUSH_TO = "admin";
+// بعد ما اتأكدنا إنه شغال من فيرسل، الإشعار بقى للناس كلها زي الأول.
+const PUSH_TO = "all";
 const MIN_PCT = 0.5;
 const EARLIEST_UTC = 6; // مفيش إشعار قبل ٦ الصبح UTC (٨ القاهرة) لو حد نادى الدالة بنفسه
 
