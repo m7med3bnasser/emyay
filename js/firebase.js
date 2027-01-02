@@ -3,7 +3,6 @@
 // عشان التحميل ما يفشلش على شبكة موبايل ضعيفة. الشبكة بتتكلم بس مع Firebase نفسه.
 import { firebaseConfig } from "./config.js";
 import * as appMod from "../vendor/firebase/firebase-app.js";
-import * as fsMod from "../vendor/firebase/firebase-firestore.js";
 import * as auMod from "../vendor/firebase/firebase-auth.js";
 
 export const sdkBase = "local";
@@ -11,19 +10,34 @@ export const configured = !!firebaseConfig.apiKey && !/^YOUR_/.test(firebaseConf
 
 let fb = null; // { app, db, auth, fs, au }
 
+const appOf = () => appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(firebaseConfig);
+
 export async function init() {
  if (!configured) return null;
  if (fb) return fb;
- const app = appMod.initializeApp(firebaseConfig);
- let db;
- try {
- // Offline cache: the app keeps working without internet.
- db = fsMod.initializeFirestore(app, { localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() }) });
- } catch (e) {
- db = fsMod.getFirestore(app);
- }
- fb = { app, db, auth: auMod.getAuth(app), fs: fsMod, au: auMod };
+ const app = appOf();
+ // Firestore (٤٢٦ كيلو) مش بيتحمّل هنا خالص: بيتحمّل أول ما حد يحتاجه فعلاً،
+ // عشان الصفحة تفتح وتتعرض قبل ما الملف الكبير ينزل. شوف getDb() تحت.
+ fb = { app, db: null, auth: auMod.getAuth(app), fs: null, au: auMod };
  return fb;
+}
+
+// Firestore بيتحمّل مرة واحدة عند أول استخدام وبعدها بيفضل محفوظ.
+let dbPromise = null;
+export function getDb() {
+ if (!dbPromise) dbPromise = (async () => {
+  const fsMod = await import("../vendor/firebase/firebase-firestore.js");
+  let db;
+  try {
+   // Offline cache: the app keeps working without internet.
+   db = fsMod.initializeFirestore(appOf(), { localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() }) });
+  } catch (e) {
+   db = fsMod.getFirestore(appOf());
+  }
+  if (fb) { fb.db = db; fb.fs = fsMod }
+  return { db, fs: fsMod };
+ })();
+ return dbPromise;
 }
 
 // ---------- Public reads (live) ----------
