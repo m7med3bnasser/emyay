@@ -26,6 +26,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
 <header><div class="htxt"><h1>لوحة الأدمن <span id="pbadge" class="pbadge" hidden></span></h1><p class="sub">خدمات امياي · <span id="who" hidden></span><a href="./" style="color:inherit">رجوع للتطبيق</a></p></div><button id="tbtn" class="tbtn" type="button" aria-label="الوضع الليلي" aria-pressed="false">🌙</button></header>
 <main>
   <div id="msg"></div>
+  <section id="v-boot"><div class="adm" style="text-align:center"><p class="muted" style="margin:0">بنفتح اللوحة…</p></div></section>
 
   <!-- Login -->
   <section id="v-login" hidden>
@@ -131,8 +132,7 @@ if(m)m.setAttribute("content",t==="dark"?"#12302a":"#0f4c45");
   </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script src="data.js?v=21"></script>
-<script type="module" src="js/admin.js?v=34"></script>
+<script type="module" src="js/admin.js?v=35"></script>
 <script>
 /* يظهر رسالة بس لو الصفحة وقعت فعلاً (خطأ في تحميل ملف أو خطأ في التشغيل)،
    أو لو عدّت 25 ثانية ومفيش أي قسم ظاهر. مش مجرد تحميل بطيء. */
