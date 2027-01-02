@@ -9,7 +9,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;
 const ms = t => typeof t === "number" ? t : typeof t === "string" ? (Date.parse(t) || 0) : (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
 const fmt = t => { const v = ms(t); return v ? new Date(v).toLocaleString("ar-EG") : "" };
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),3000)}
-function show(v){["login","noadmin","panel"].forEach(x=>$("v-"+x).hidden=x!==v)}
+function show(v){["boot","login","noadmin","panel"].forEach(x=>$("v-"+x).hidden=x!==v)}
 const norm = s => String(s).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه");
 
 document.querySelectorAll("select.cats").forEach(s => s.innerHTML = CATS.map(c => "<option>"+c[0]+"</option>").join(""));
@@ -37,8 +37,8 @@ async function start() {
     show("login");
     return null;
   }
-  // رجوع من تحويل جوجل (تسجيل دخول أو ربط)
-  try {
+  // رجوع من تحويل جوجل (تسجيل دخول أو ربط) — من غير ما نعطّل عرض الصفحة
+  const redirectDone = (async () => { try {
     const r = await DB.redirectResult();
     if (r && r.operationType === "link") toast("اتربط ✅ الدخول بجوجل شغال دلوقتي");
     // رجعنا من التحويل من غير أي نتيجة: نقول للمستخدم بدل ما نرجّعه للفورم في سكوت.
@@ -46,7 +46,7 @@ async function start() {
       msg("الدخول بجوجل ما كمّلش. جرّب تدوس الزرار تاني، ولو حصل نفس الحاجة قوللي عشان أظبطه.");
     }
     try { sessionStorage.removeItem("g-redirect"); } catch (x) {}
-  } catch (e) { try { sessionStorage.removeItem("g-redirect"); } catch (x) {} googleError(e); }
+  } catch (e) { try { sessionStorage.removeItem("g-redirect"); } catch (x) {} googleError(e); } })();
 
   const { onAuthStateChanged } = f.au;
   onAuthStateChanged(f.auth, async user => {
@@ -59,8 +59,9 @@ async function start() {
     // اسم الأدمن الحالي في الترويسة: من مستند admins/{uid} في Firestore (حقل name).
     // لو مفيش اسم مسجّل، الترويسة تفضل زي ما هي بالظبط.
     try {
-      const { doc, getDoc } = f.fs;
-      const snap = await getDoc(doc(f.db, "admins", user.uid));
+      const { db, fs } = await DB.getDb();
+      const { doc, getDoc } = fs;
+      const snap = await getDoc(doc(db, "admins", user.uid));
       const nm = snap.exists() ? String(snap.data().name || "").trim() : "";
       const w = $("who");
       if (w) { if (nm) { w.textContent = nm + " · "; w.hidden = false } else { w.hidden = true } }
@@ -259,10 +260,11 @@ async function rejectNews(id) {
 // الوركر على طول — يعني الإشعار بيمشي في نفس لحظة الموافقة مش بعد ٥ دقايق.
 async function pushNews(title, body, newsId, tag) {
   if (!f) return false;
-  const { addDoc, collection, serverTimestamp } = f.fs;
   let queued = false;
   try {
-    await addDoc(collection(f.db, "pushQueue"), {
+    const { db, fs } = await DB.getDb();
+    const { addDoc, collection, serverTimestamp } = fs;
+    await addDoc(collection(db, "pushQueue"), {
       title: String(title || "").trim().slice(0, 120),
       body: String(body || "").trim().slice(0, 300),
       newsId: newsId || "",
