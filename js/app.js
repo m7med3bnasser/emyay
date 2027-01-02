@@ -4,6 +4,7 @@ import * as DB from "./supabase.js";
 import * as FB from "./firebase.js";
 import { CATS } from "./cats.js";
 import { promote } from "./promo.js";
+import { LIMITS, isExpired } from "./limits.js";
 
 const DATA_MISSING = typeof window.SERVICES === "undefined";
 let SERVICES = (window.SERVICES || []).map(s => ({ ...s, id: String(s.id), ord: s.ord ?? s.id }));
@@ -222,11 +223,17 @@ function renderToday() {
     '<div class="tdsep"></div>' + pricesHTML() + news + '</div>';
 }
 
+// شريط الخبر العاجل: بيظهر لآخر خبر عاجل بس، وبعد المدة المكتوبة في js/limits.js
+// بيختفي لوحده من غير ما حد يمسحه. الخبر نفسه بيفضل في صفحة الأخبار.
+function renderAlert(){
+  const box=$("alert"); if(!box) return;
+  const u=NEWS.filter(n=>n.type=="urgent"&&!isExpired(ms(n.at),LIMITS.urgentHours*36e5)).sort(byNew)[0];
+  const miss=DATA_MISSING&&!SERVICES.length?'<div class="alert" role="alert">ملف البيانات data.js مش متحمّل. اتأكد إنه مرفوع في نفس مكان index.html وباسم data.js بالظبط.</div>':"";
+  box.innerHTML=miss+(u?(u.id?'<a class="alert tap" href="#news" role="alert" data-nid="'+esc(u.id)+'">⚠️ '+esc(u.t)+'</a>':'<div class="alert" role="alert">⚠️ '+esc(u.t)+'</div>'):"");
+}
 function renderHome(){
   renderToday();
-  const u=NEWS.filter(n=>n.type=="urgent").sort(byNew)[0];
-  const miss=DATA_MISSING&&!SERVICES.length?'<div class="alert" role="alert">ملف البيانات data.js مش متحمّل. اتأكد إنه مرفوع في نفس مكان index.html وباسم data.js بالظبط.</div>':"";
-  $("alert").innerHTML=miss+(u?(u.id?'<a class="alert tap" href="#news" role="alert" data-nid="'+esc(u.id)+'">⚠️ '+esc(u.t)+'</a>':'<div class="alert" role="alert">⚠️ '+esc(u.t)+'</div>'):"");
+  renderAlert();
   $("cats").innerHTML=CATS.map(c=>'<button class="cat" data-c="'+c[0]+'"><i style="background:'+c[2]+'22">'+c[1]+'</i>'+c[0]+'</button>').join("");
   $("hnews").innerHTML=NEWS.slice().sort(byNew).slice(0,2).map(nw).join("")||newsEmpty();
   $("emg").innerHTML=EMG.map(e=>'<a href="tel:'+e[1]+'">'+e[0]+'<b>'+e[1]+'</b></a>').join("");
@@ -386,7 +393,7 @@ if(DB.configured){
 }
 
 // كل دقيقة بنحدّث كارت «النهاردة» عشان العدّاد والصلاة الجاية يفضلوا صح.
-setInterval(()=>{if(!document.hidden)renderToday()},60000);
+setInterval(()=>{if(!document.hidden){renderToday();renderAlert()}},60000);
 
 // أسعار اليوم: طلب صغير بعد أول رسم، عشان ما يبطّئش فتح التطبيق.
 setTimeout(loadPrices, 300);
