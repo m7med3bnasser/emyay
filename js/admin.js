@@ -57,17 +57,22 @@ async function start() {
     if (!ok) { $("uid").textContent = user.uid; return show("noadmin") }
     show("panel"); startLive(); syncGoogleLink(); registerAdminDevice();
     // اسم الأدمن الحالي في الترويسة: من مستند admins/{uid} في Firestore (حقل name).
-    // لو مفيش اسم مسجّل، الترويسة تفضل زي ما هي بالظبط.
-    try {
-      const { db, fs } = await DB.getDb();
-      const { doc, getDoc } = fs;
-      const snap = await getDoc(doc(db, "admins", user.uid));
-      const nm = snap.exists() ? String(snap.data().name || "").trim() : "";
-      const w = $("who");
-      if (w) { if (nm) { w.textContent = nm + " · "; w.hidden = false } else { w.hidden = true } }
-    } catch (e) {}
+    // بيتجاب بعد ما اللوحة تعرض، عشان تحميل فايرستور ما يزنش على تحميل البيانات.
+    setTimeout(() => { loadAdminName(user.uid).catch(() => {}) }, 1500);
   });
   return f;
+}
+
+// اسم الأدمن في الترويسة — بيتنادي بعد عرض اللوحة (شوف start()).
+async function loadAdminName(uid) {
+  try {
+    const { db, fs } = await DB.getDb();
+    const { doc, getDoc } = fs;
+    const snap = await getDoc(doc(db, "admins", uid));
+    const nm = snap.exists() ? String(snap.data().name || "").trim() : "";
+    const w = $("who");
+    if (w) { if (nm) { w.textContent = nm + " · "; w.hidden = false } else { w.hidden = true } }
+  } catch (e) {}
 }
 
 // أي معالج بيتنادى ممكن يشتغل قبل ما Firebase يخلص تحميل: نستناه الأول.
